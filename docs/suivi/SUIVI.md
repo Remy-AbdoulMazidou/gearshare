@@ -50,6 +50,8 @@ plan validé, implémentation par étapes, revue, PR), et `docs/retour-experienc
 
 ## Décisions
 
+- 2026-11-22 : projet en solo, validé par l'enseignant. PostgreSQL 16 conservé, comme dans les
+  TP et les cours (la présentation du module cite 17).
 - 2026-09-23 à 2026-09-30 : dépôt en `backend/` + `docs/`, frontend ajouté en séance 4,
   commits faits par Rémy. Stockage mémoire et `tp-db/` provisoires jusqu'à PostgreSQL.
 - 2026-09-24 à 2026-09-26 : `PUT` réutilise `ItemCreate`, pas de `skip` sur les réservations,
@@ -75,7 +77,6 @@ plan validé, implémentation par étapes, revue, PR), et `docs/retour-experienc
 
 ## Questions ouvertes
 
-- Binôme ou seul, et PostgreSQL 16 au lieu de 17 : à demander à l'enseignant par mail.
 - `PATCH /reservations/{id}` n'accepte que `statut: "annulee"` et appelle toujours `cancel`. À
   revoir si une réservation doit un jour passer en `terminee` par l'API.
 - Tout utilisateur connecté peut lire toutes les réservations (nécessaire pour la page d'un objet).

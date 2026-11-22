@@ -68,7 +68,7 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 |---|---|
 | `backend/` | API FastAPI en couches (routers, services, repositories, models, schemas), migrations Alembic, tests pytest |
 | `frontend/` | Application FastAPI qui sert les pages HTML (Jinja2) et appelle l'API |
-| `docker-compose.yml` | Services `db`, `migrate` (migrations Alembic), `backend` et `frontend` |
+| `docker-compose.yml` | Services `db`, `migrate` (migrations Alembic), `backend` et `frontend`. PostgreSQL 16 (`postgres:16`), la version utilisée dans les TP et les cours du module |
 | `db/init/` | Création de la base de test `gearshare_test` au premier démarrage |
 | `tp-db/` | TP séance 3 : PostgreSQL, schéma, données, requêtes |
 | `docs/` | Livrables des TP, fonctionnalités ajoutées, suivi du projet (index dans `docs/README.md`) |
