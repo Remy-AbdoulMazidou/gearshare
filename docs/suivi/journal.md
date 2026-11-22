@@ -599,3 +599,9 @@ Une entrée par session de travail, la plus récente en bas.
 - Vérifié par Rémy, étape 6 du plan (recette finale) : un test au moins pour chacun des 18 critères, 150 tests verts. Lint : 3 imports mal triés introduits par Copilot aux étapes 2 et 4, alors que la commande de lint est dans AGENTS.md. Corrigés avec ruff --fix. Une consigne écrite n'est pas une garantie : la CI aurait bloqué la PR.
 - Fait par GitHub Copilot (mode Plan), en suivant .github/agents/relecteur.agent.md : revue de feature/avis dans une conversation neuve, 8 défauts remontés.
 - Fait par Rémy : décisions sur la revue dans docs/features/avis/review.md (mis en forme avec l'aide de Claude). 2 faux positifs sur le 401 du frontend, traité par le gestionnaire global de la séance 5, vérifiés par un POST sans cookie (303 vers /connexion). 6 écarts de périmètre écartés : livrables des étapes 0 à 2 que le TP fait faire sur cette branche.
+
+## 2026-11-22 · Feature demande de prêt : fiche
+
+- Fait par Rémy : projet en solo validé par l'enseignant, PostgreSQL 16 conservé (README et SUIVI).
+- Fait par GitHub Copilot (mode Agent), avec le skill fiche-feature : questions de cadrage, puis docs/features/demande-pret/fiche.md (5 user stories, 33 critères). Il a relevé seul le risque de deux acceptations simultanées du même créneau.
+- Fait par Rémy : réponses aux questions, relecture de la fiche. Corrigé : AC-02.1 qui décrivait deux objets (demande acceptée et réservation), métrique sur une expiration hors périmètre, bénéfice de US-04, AC-05.4 en doublon de AC-05.3. Ajouté : le propriétaire voit le nom de l'emprunteur (AC-05.5), absent alors que c'est le problème de départ. Décisions de la section 7 prises avec l'aide de Claude, fiche passée à validée.
