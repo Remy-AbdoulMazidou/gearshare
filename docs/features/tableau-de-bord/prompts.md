@@ -89,3 +89,42 @@ Points précis :
 
 À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
 ```
+
+## Étape 2 du plan : schéma, route et OpenAPI
+
+Même session que l'étape 1.
+
+```text
+Implémente uniquement l'étape 2 de docs/features/tableau-de-bord/plan.md (schéma, route GET /stats, cas OpenAPI).
+Ne touche qu'aux fichiers listés dans l'étape 2.
+
+Points précis :
+- Le router suit le modèle des autres (dépendance de service avec Annotated et Depends, CurrentUser, responses={**ERREUR_401}). L'identité vient uniquement de current_user.id.
+- Les schémas de réponse sont des modèles Pydantic construits à partir des dataclasses du service. Le revenu est un Decimal : vérifie dans un test que le JSON contient bien la chaîne "105.00" et "0.00" pour un objet sans réservation.
+- test_stats_ac_01_9_objets_d_un_autre_preteur_absents : Alice a envoyé une demande sur un objet de Bob, cet objet n'apparaît pas dans les statistiques d'Alice, et les réservations de Bob n'entrent dans aucun compteur.
+- test_stats_ac_01_9_parametre_owner_id_ignore : Bob a des objets, Alice appelle GET /stats?owner_id=<id de Bob> et reçoit uniquement ses objets à elle.
+- Ajoute le cas ("get", "/stats", [401]) dans tests/test_openapi.py.
+
+À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
+
+## Étape 3 du plan : frontend
+
+Nouvelle session, mode Interactive. Prompt écrit après lecture de base.html et du gestionnaire global de frontend/app/main.py.
+
+```text
+Implémente uniquement l'étape 3 de docs/features/tableau-de-bord/plan.md (frontend).
+Lis d'abord AGENTS.md, la fiche et l'étape 3 du plan. Ne touche qu'aux fichiers listés dans l'étape 3.
+
+Points précis :
+- Route GET /tableau-de-bord avec le paramètre Token, sur le modèle de frontend/app/routers/items.py. Elle appelle api_client.get_stats(token) même sans jeton : l'API répond 401 et le gestionnaire global de main.py renvoie vers /connexion?suivant=/tableau-de-bord. Aucun try/except sur ApiError dans cette route.
+- Dans base.html, le lien « Tableau de bord » va dans le bloc {% if request.cookies.get("access_token") %} déjà existant.
+- Tableau : une ligne par objet dans l'ordre de l'API, le titre en lien vers /items/<id>, colonnes demandes, en attente, acceptées, refusées, annulées, taux, jours prêtés ou réservés, revenu estimé. Une ligne Total en bas.
+- Taux : « 13 % », ou « pas encore de décision » quand la valeur est None.
+- Revenu : la chaîne de l'API telle quelle suivie de « € », jamais convertie en float.
+- Aucun objet : le message « Vous n'avez encore publié aucun objet », puis la ligne Total à zéro.
+- Légende sous le tableau : le taux ne compte ni les demandes en attente ni les annulées, les jours sont calculés sur les dates prévues avec la date de fin exclue, le revenu utilise le tarif journalier actuel.
+- Pas de |safe : les titres restent échappés.
+
+À la fin, lance la commande de lint d'AGENTS.md et la suite backend. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
