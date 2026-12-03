@@ -25,7 +25,8 @@ class Reservation(Base):
     __table_args__ = (
         CheckConstraint("date_fin > date_debut", name="dates_coherentes"),
         CheckConstraint(
-            "statut IN ('active', 'annulee', 'terminee')", name="statut_valide"
+            "statut IN ('en_attente', 'active', 'terminee', 'annulee', 'refusee')",
+            name="statut_valide",
         ),
         ExcludeConstraint(
             ("item_id", "="),
@@ -33,6 +34,14 @@ class Reservation(Base):
             using="gist",
             where=text("statut = 'active'"),
             name="reservations_active_no_overlap",
+        ),
+        ExcludeConstraint(
+            ("item_id", "="),
+            ("borrower_id", "="),
+            (text("daterange(date_debut, date_fin, '[)')"), "&&"),
+            using="gist",
+            where=text("statut = 'en_attente'"),
+            name="reservations_pending_no_overlap",
         ),
     )
 

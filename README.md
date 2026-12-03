@@ -68,7 +68,7 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 |---|---|
 | `backend/` | API FastAPI en couches (routers, services, repositories, models, schemas), migrations Alembic, tests pytest |
 | `frontend/` | Application FastAPI qui sert les pages HTML (Jinja2) et appelle l'API |
-| `docker-compose.yml` | Services `db`, `migrate` (migrations Alembic), `backend` et `frontend` |
+| `docker-compose.yml` | Services `db`, `migrate` (migrations Alembic), `backend` et `frontend`. PostgreSQL 16 (`postgres:16`), la version utilisée dans les TP et les cours du module |
 | `db/init/` | Création de la base de test `gearshare_test` au premier démarrage |
 | `tp-db/` | TP séance 3 : PostgreSQL, schéma, données, requêtes |
 | `docs/` | Livrables des TP, fonctionnalités ajoutées, suivi du projet (index dans `docs/README.md`) |
@@ -89,6 +89,7 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 | Fonctionnalité ajoutée | État | Livrables |
 |---|---|---|
 | Avis sur les prêts terminés | Fait (séance 6) | Clôture d'un prêt, avis de l'emprunteur, réputation du prêteur, `docs/features/avis/` (fiche, plan, prompts, review) |
+| 02 · Demande de prêt validée par le propriétaire | Fait (PR #5) | Demande en attente, acceptation, refus, retrait, visibilité selon les droits, 198 tests, 7 mutations, recette navigateur, `docs/features/demande-pret/` (fiche, plan, prompts, review) |
 | 01 · Pas de double réservation | Contrainte en base faite | Vérification dans le service (séance 4) et contrainte `EXCLUDE` en migration Alembic, 104 tests, course testée entre deux sessions `psql`, `docs/features/01-pas-de-double-reservation/` |
 
 Le détail de l'avancement et des décisions est dans `docs/suivi/SUIVI.md`, et l'historique des

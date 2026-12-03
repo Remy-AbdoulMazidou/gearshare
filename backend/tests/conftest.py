@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from datetime import date
 from typing import Any
 
 import pytest
@@ -10,7 +11,7 @@ from app.api.deps import get_db
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.main import app
-from app.models import Base, User
+from app.models import Base, Reservation, User
 
 
 @pytest.fixture(scope="session")
@@ -76,6 +77,17 @@ def client_bob(db: Session, bob: User) -> Iterator[TestClient]:
 
 
 @pytest.fixture
+def client_charlie(db: Session, third_user: User) -> Iterator[TestClient]:
+    app.dependency_overrides[get_db] = lambda: db
+    with TestClient(app) as test_client:
+        test_client.headers.update(
+            {"Authorization": f"Bearer {create_access_token(third_user.id)}"}
+        )
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+@pytest.fixture
 def client(client_alice: TestClient) -> TestClient:
     return client_alice
 
@@ -130,12 +142,23 @@ def item_velo(client: TestClient, alice: User) -> dict[str, Any]:
 
 @pytest.fixture
 def reservation_active(
-    client: TestClient, item_velo: dict[str, Any]
+    db: Session, item_velo: dict[str, Any], bob: User
 ) -> dict[str, Any]:
-    """Une réservation active sur item_velo, renvoyée telle que l'API l'expose."""
-    response = client.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
-    })
-    assert response.status_code == 201
-    return response.json()
+    """Une réservation active de Bob sur item_velo, au format de l'API."""
+    reservation = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 1),
+        date_fin=date(2026, 10, 5),
+        statut="active",
+    )
+    db.add(reservation)
+    db.flush()
+    return {
+        "id": reservation.id,
+        "item_id": reservation.item_id,
+        "borrower_id": reservation.borrower_id,
+        "date_debut": reservation.date_debut.isoformat(),
+        "date_fin": reservation.date_fin.isoformat(),
+        "statut": reservation.statut,
+    }

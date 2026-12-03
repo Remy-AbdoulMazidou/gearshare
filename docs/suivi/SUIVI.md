@@ -1,6 +1,6 @@
 # Suivi du projet
 
-Dernière mise à jour : 2026-11-22
+Dernière mise à jour : 2026-12-03
 
 ## En cours
 
@@ -11,11 +11,14 @@ corrigée. Erreurs 401, 403, 404 et 409 documentées dans OpenAPI, 119 tests ver
 Chaque changement passe par une branche et une pull request.
 Séance 6 terminée sur la branche `feature/avis` : `AGENTS.md`, skill `fiche-feature`, agents
 planificateur et relecteur, feature avis (fiche et plan validés, 6 étapes, revue, 150 tests).
+Feature demande de prêt terminée sur la branche `feature/demande-pret` (PR #5) : demande en
+attente, acceptation, refus, retrait, visibilité selon les droits, interface, 198 tests, revue.
 
 ## Prochaine étape
 
-Fusionner la PR `feature/avis`. Puis les features évaluées du projet, avec le même flow (fiche,
-plan validé, implémentation par étapes, revue, PR), et `docs/retour-experience.md`.
+Fusionner la PR #5. Puis la feature 03 (tableau de bord statistique) avec le même flow, en
+corrigeant d'abord la convention de nommage des tests dans `AGENTS.md`. Puis
+`docs/retour-experience.md`.
 
 ## Avancement des séances
 
@@ -42,7 +45,7 @@ plan validé, implémentation par étapes, revue, PR), et `docs/retour-experienc
 
 ## Rendu final
 
-- [ ] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée
+- [x] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée (avis, demande de prêt)
 - [ ] Dossier `docs/` complet (fonctionnalités, traces, choix d'architecture)
 - [ ] `docs/retour-experience.md` (difficultés, pistes d'amélioration)
 - [ ] Lancement en une commande vérifié sur un clone propre
@@ -50,6 +53,8 @@ plan validé, implémentation par étapes, revue, PR), et `docs/retour-experienc
 
 ## Décisions
 
+- 2026-11-22 : projet en solo, validé par l'enseignant. PostgreSQL 16 conservé, comme dans les
+  TP et les cours (la présentation du module cite 17).
 - 2026-09-23 à 2026-09-30 : dépôt en `backend/` + `docs/`, frontend ajouté en séance 4,
   commits faits par Rémy. Stockage mémoire et `tp-db/` provisoires jusqu'à PostgreSQL.
 - 2026-09-24 à 2026-09-26 : `PUT` réutilise `ItemCreate`, pas de `skip` sur les réservations,
@@ -72,12 +77,17 @@ plan validé, implémentation par étapes, revue, PR), et `docs/retour-experienc
 - 2026-10-30 : contrainte `EXCLUDE` des réservations ajoutée par une migration écrite à la main
   (autogenerate ne la détecte pas). Le service garde sa vérification, la base est le dernier
   garde-fou et l'API répond 409 en cas de course (`docs/features/01-pas-de-double-reservation/`).
+- 2026-12-03 : une demande de prêt est une réservation au statut `en_attente`. Une seconde
+  contrainte `EXCLUDE` interdit deux demandes en attente qui se chevauchent pour le même
+  emprunteur et le même objet. Réservations actives visibles par tous, demandes visibles par
+  l'emprunteur et le propriétaire seulement, nom de l'emprunteur réservé au propriétaire, filtre
+  dans la requête SQL (`docs/features/demande-pret/`).
 
 ## Questions ouvertes
 
-- Binôme ou seul, et PostgreSQL 16 au lieu de 17 : à demander à l'enseignant par mail.
 - `PATCH /reservations/{id}` n'accepte que `statut: "annulee"` et appelle toujours `cancel`. À
   revoir si une réservation doit un jour passer en `terminee` par l'API.
-- Tout utilisateur connecté peut lire toutes les réservations (nécessaire pour la page d'un objet).
-  Cela révèle qui emprunte quoi : choix à confirmer ou à restreindre.
+- Réglé le 2026-12-03 par la feature demande de prêt : un tiers ne voit plus qui emprunte quoi.
+- Convention `test_ac_<story>_<critère>` : les features avis et demande de prêt ont les mêmes
+  numéros, un contrôle automatique critère par test se trompe. À corriger avant la feature 03.
 - Date de rendu : à confirmer (synthèse annoncée par l'enseignant).

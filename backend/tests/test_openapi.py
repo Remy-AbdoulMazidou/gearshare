@@ -14,12 +14,27 @@ from app.main import app
         ("patch", "/items/{item_id}", [401, 403, 404]),
         ("delete", "/items/{item_id}", [401, 403, 404]),
         ("get", "/reservations", [401]),
-        ("post", "/reservations", [401, 404, 409]),
+        ("post", "/reservations", [401, 403, 404, 409]),
         ("get", "/reservations/{reservation_id}", [401, 404]),
         ("patch", "/reservations/{reservation_id}", [401, 403, 404, 409]),
         (
             "post",
             "/reservations/{reservation_id}/annuler",
+            [401, 403, 404, 409],
+        ),
+        (
+            "post",
+            "/reservations/{reservation_id}/accepter",
+            [401, 403, 404, 409],
+        ),
+        (
+            "post",
+            "/reservations/{reservation_id}/refuser",
+            [401, 403, 404, 409],
+        ),
+        (
+            "post",
+            "/reservations/{reservation_id}/retirer",
             [401, 403, 404, 409],
         ),
         (

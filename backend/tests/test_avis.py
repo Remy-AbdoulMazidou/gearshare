@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Any
 
 import pytest
@@ -5,8 +6,30 @@ from fastapi.testclient import TestClient
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.models import Avis
+from app.models import Avis, Reservation, User
 from app.repositories.avis import AvisRepository
+
+
+def creer_reservation_active(
+    db: Session, item_velo: dict[str, Any], bob: User
+) -> dict[str, Any]:
+    reservation = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 1),
+        date_fin=date(2026, 10, 5),
+        statut="active",
+    )
+    db.add(reservation)
+    db.flush()
+    return {
+        "id": reservation.id,
+        "item_id": reservation.item_id,
+        "borrower_id": reservation.borrower_id,
+        "date_debut": reservation.date_debut.isoformat(),
+        "date_fin": reservation.date_fin.isoformat(),
+        "statut": reservation.statut,
+    }
 
 
 def test_ac_02_8_base_refuse_un_second_avis_par_reservation(
@@ -58,15 +81,12 @@ def test_ac_02_10_base_refuse_un_commentaire_trop_long(
 
 
 def creer_reservation_terminee(
-    client_bob: TestClient,
+    db: Session,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> dict[str, Any]:
-    reservation = client_bob.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-10-01",
-        "date_fin": "2026-10-05",
-    }).json()
+    reservation = creer_reservation_active(db, item_velo, bob)
     response = client_alice.post(
         f"/reservations/{reservation['id']}/cloturer"
     )
@@ -75,12 +95,14 @@ def creer_reservation_terminee(
 
 
 def test_ac_02_1_publie_un_avis_entier_sur_reservation_terminee(
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
 
     response = client_bob.post(
@@ -94,12 +116,14 @@ def test_ac_02_1_publie_un_avis_entier_sur_reservation_terminee(
 
 
 def test_ac_02_2_publie_un_avis_sans_commentaire(
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
 
     response = client_bob.post(
@@ -112,12 +136,14 @@ def test_ac_02_2_publie_un_avis_sans_commentaire(
 
 
 def test_ac_02_3_publie_un_commentaire_de_500_caracteres(
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
 
     response = client_bob.post(
@@ -152,12 +178,14 @@ def test_ac_02_5_publie_pour_reservation_inexistante_renvoie_404(
 
 
 def test_ac_02_6_publie_sur_reservation_d_un_autre_emprunteur_renvoie_403(
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
 
     response = client_alice.post(
@@ -172,13 +200,9 @@ def test_ac_02_6_publie_sur_reservation_d_un_autre_emprunteur_renvoie_403(
 def test_ac_02_7_publie_sur_reservation_active_ou_annulee_renvoie_409(
     statut: str,
     client_bob: TestClient,
-    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
 ) -> None:
-    reservation = client_bob.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-10-01",
-        "date_fin": "2026-10-05",
-    }).json()
+    reservation = reservation_active
     if statut == "annulee":
         response = client_bob.post(
             f"/reservations/{reservation['id']}/annuler"
@@ -194,12 +218,14 @@ def test_ac_02_7_publie_sur_reservation_active_ou_annulee_renvoie_409(
 
 
 def test_ac_02_8_publie_un_second_avis_renvoie_409(
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
     first_response = client_bob.post(
         f"/reservations/{reservation['id']}/avis",
@@ -221,9 +247,10 @@ def test_ac_02_8_course_simulee_renvoie_409(
     client_alice: TestClient,
     item_velo: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
     first_response = client_bob.post(
         f"/reservations/{reservation['id']}/avis",
@@ -266,12 +293,14 @@ def test_ac_02_8_course_simulee_renvoie_409(
 )
 def test_ac_02_9_valide_une_note_obligatoire_entiere_et_entre_1_et_5(
     payload: dict[str, Any],
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
 
     response = client_bob.post(
@@ -283,12 +312,14 @@ def test_ac_02_9_valide_une_note_obligatoire_entiere_et_entre_1_et_5(
 
 
 def test_ac_02_10_refuse_un_commentaire_superieur_a_500_caracteres(
+    db: Session,
     client_bob: TestClient,
     client_alice: TestClient,
     item_velo: dict[str, Any],
+    bob: User,
 ) -> None:
     reservation = creer_reservation_terminee(
-        client_bob, client_alice, item_velo
+        db, client_alice, item_velo, bob
     )
 
     response = client_bob.post(
