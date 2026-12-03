@@ -277,6 +277,80 @@ def test_ac_02_6_acceptation_concurrente_renvoie_409(
     assert demande.statut == "en_attente"
 
 
+def test_ac_03_1_refus_demande_attente_renvoie_statut_refusee(
+    db: Session,
+    client_alice: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/refuser"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["statut"] == "refusee"
+    db.refresh(demande)
+    assert db.get(Reservation, demande.id) is not None
+    assert demande.statut == "refusee"
+
+
+def test_ac_03_2_refus_sans_authentification_renvoie_401(
+    raw_client: TestClient,
+) -> None:
+    response = raw_client.post("/reservations/1/refuser")
+
+    assert response.status_code == 401
+
+
+def test_ac_03_3_refus_demande_inexistante_renvoie_404(
+    client_alice: TestClient,
+) -> None:
+    response = client_alice.post("/reservations/999/refuser")
+
+    assert response.status_code == 404
+
+
+def test_ac_03_4_refus_par_un_non_proprietaire_renvoie_403(
+    db: Session,
+    client_bob: TestClient,
+    client_charlie: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+
+    response = client_charlie.post(
+        f"/reservations/{demande.id}/refuser"
+    )
+    assert response.status_code == 403
+
+    response = client_bob.post(
+        f"/reservations/{demande.id}/refuser"
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("statut", ["active", "refusee", "annulee"])
+def test_ac_03_5_refus_demande_deja_traitee_renvoie_409(
+    db: Session,
+    client_alice: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+    statut: str,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+    demande.statut = statut
+    db.flush()
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/refuser"
+    )
+
+    assert response.status_code == 409
+
+
 def test_ac_01_9_demandes_de_deux_emprunteurs_sur_meme_creneau_reste_en_attente(
     db: Session,
     item_velo: dict[str, Any],
