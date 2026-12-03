@@ -70,3 +70,22 @@ Relecture du plan par Rémy. Écris le plan dans docs/features/tableau-de-bord/p
 4. Étape 3 : ajoute sous le tableau une courte légende qui rappelle les conventions (taux sans les demandes en attente ni les annulées, jours sur les dates prévues avec la date de fin exclue, revenu au tarif actuel), exigée par le risque Interprétation de la fiche. Vérifiée dans la recette manuelle.
 5. Retire docs/ des fichiers touchés (prompts.md, SUIVI.md, journal.md) et la consigne sur le journal : les traces sont écrites par moi, et prompts.md existe déjà.
 ```
+
+## Étape 1 du plan : repository, service et calculs
+
+Nouvelle session, mode Interactive.
+
+```text
+Implémente uniquement l'étape 1 de docs/features/tableau-de-bord/plan.md (repository, service et calculs).
+Lis d'abord AGENTS.md, docs/features/tableau-de-bord/fiche.md et l'étape 1 du plan.
+Ne touche qu'aux fichiers listés dans l'étape 1. Pas de route ni de schéma à cette étape.
+
+Points précis :
+- Une seule requête SQL : LEFT OUTER JOIN des réservations sur les objets du propriétaire, comptages conditionnels par statut, somme des durées (date_fin - date_debut) des seules réservations active et terminee, COALESCE à 0, GROUP BY objet, tri en base (demandes décroissantes, titre, identifiant).
+- Montants en Decimal, jamais en float. Un revenu à zéro vaut Decimal("0.00") et pas Decimal("0") : quantize à deux décimales, ligne par ligne et pour le total.
+- Taux : Decimal, ROUND_HALF_UP vers l'entier, None si aucune décision. Le taux total est recalculé à partir des compteurs totaux.
+- Le test qui compte les requêtes suit la méthode de test_ac_05_1_proprietaire_voit_toutes_les_demandes_de_son_objet dans tests/test_reservations.py (event before_cursor_execute sur la connexion de la session).
+- Chaque test crée les réservations dont il a besoin directement en base, avec des statuts explicites.
+
+À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
