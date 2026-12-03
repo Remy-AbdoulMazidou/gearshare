@@ -20,6 +20,6 @@ description: Rédige la fiche d'une nouvelle fonctionnalité de GearShare dans
 6. Les critères d'acceptation décrivent un comportement observable de l'extérieur. Ils ne
    mentionnent ni route, ni code HTTP, ni nom de table.
 7. Chaque critère porte un identifiant AC-<story>.<numéro>, repris tel quel dans les noms de
-   tests (test_ac_<story>_<numéro>_...).
+   tests (test_<feature>_ac_<story>_<numéro>_..., voir AGENTS.md).
 8. Laisse le statut à « brouillon ». C'est moi qui le passe à « validée ».
 9. Ne crée ni ne modifie aucun autre fichier que la fiche.

@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from datetime import date
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -11,7 +12,7 @@ from app.api.deps import get_db
 from app.core.config import settings
 from app.core.security import create_access_token
 from app.main import app
-from app.models import Base, Reservation, User
+from app.models import Base, Item, Reservation, User
 
 
 @pytest.fixture(scope="session")
@@ -126,6 +127,19 @@ def third_user(db: Session) -> User:
     db.add(user)
     db.flush()
     return user
+
+
+@pytest.fixture
+def objets_alice(db: Session, alice: User) -> list[Item]:
+    objets = [
+        Item(titre="Zèbre", owner_id=alice.id, tarif_jour=Decimal("8.50")),
+        Item(titre="Alpha", owner_id=alice.id, tarif_jour=Decimal("10.50")),
+        Item(titre="Alpha", owner_id=alice.id, tarif_jour=Decimal("0.01")),
+        Item(titre="Beta", owner_id=alice.id, tarif_jour=Decimal("5.25")),
+    ]
+    db.add_all(objets)
+    db.flush()
+    return objets
 
 
 @pytest.fixture

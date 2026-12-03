@@ -663,3 +663,36 @@ Une entrée par session de travail, la plus récente en bas.
 - Fait par GitHub Copilot (mode Plan), en suivant .github/agents/relecteur.agent.md : revue de feature/demande-pret dans une conversation neuve, 3 défauts remontés.
 - Fait par Rémy : décisions sur la revue dans docs/features/demande-pret/review.md (mis en forme avec l'aide de Claude). Downgrade avec perte et absence de tests du frontend écartés (choix de ma relecture du plan). Ligne README hors périmètre acceptée mais gardée. Le relecteur n'a vu aucun des défauts trouvés pendant ma revue étape par étape.
 - Fait par Rémy : PR #5 ouverte. CI verte. Revue Copilot en niveau Lite sans remarque, verdict « Needs a closer look » sur la migration et la course, déjà vérifiées en conditions réelles (réponse dans la PR et dans review.md). SUIVI et README mis à jour avant la fusion.
+
+## 2026-12-03 · Feature tableau de bord : préparation
+
+- Fait par Rémy : convention de nommage des tests corrigée dans AGENTS.md et dans le skill fiche-feature, avec le nom de la feature dans le nom du test. Raison : à la fin de la feature demande de prêt, le contrôle critère par test comptait des tests de la feature avis, numérotés pareil.
+
+## 2026-12-03 · Feature tableau de bord : fiche
+
+- Note sur la feature demande de prêt : les relectures des diffs ont été faites avec l'aide de Claude (chat), qui a signalé une partie des défauts (ordre 403 et 409 à l'étape 2, tests manquants à l'étape 3, 401 à l'étape 7, mélange des noms de tests à l'étape 8). J'ai lancé toutes les commandes, vérifié chaque point, décidé des corrections, fait les mutations et la recette. Même méthode pour cette feature.
+- Fait par GitHub Copilot (mode Agent), avec le skill fiche-feature : trois séries de questions de cadrage, puis docs/features/tableau-de-bord/fiche.md (1 user story, 9 critères). Il a vu seul qu'aucune migration n'est nécessaire.
+- Fait par Rémy : réponses aux questions (préparées avec l'aide de Claude), détail dans prompts.md. Relecture, 4 remarques renvoyées : réservation acceptée puis annulée qui sort du taux faute d'historique des statuts, jours calculés sur les dates prévues et réservations actives à venir, format du revenu, départage du tri. Copilot a supprimé la ligne de décision du départage au lieu de me la laisser : remise à la main. Décisions de la section 7 prises, fiche passée à validée.
+
+## 2026-12-03 · Feature tableau de bord : plan
+
+- Fait par GitHub Copilot (mode Plan), en suivant .github/agents/planificateur.agent.md : plan en 2 étapes. Le prompt reprenait les erreurs des plans précédents, et cette fois il les a évitées (fichiers de tests listés, pas de faux tests backend pour l'interface, 401 au gestionnaire global, test de l'objet sans réservation, du départage, de l'arrondi et du nombre de requêtes).
+- Fait par Rémy : relecture, 5 remarques. Étape 1 trop grosse pour être relue et mutée (repository, service, schéma, route et 11 tests), découpée en 4 étapes. Type du revenu non précisé : Decimal de bout en bout, chaîne dans le JSON. AC-01.9 testé à moitié : test du paramètre owner_id ignoré ajouté. Légende exigée par le risque Interprétation de la fiche absente. Traces confiées à l'agent, retirées. Corrections vérifiées, plan passé à validé.
+
+## 2026-12-03 · Feature tableau de bord : étape 1
+
+- Fait par GitHub Copilot (mode Agent) : étape 1 du plan. StatsRepository.list_for_owner (une requête : LEFT OUTER JOIN, SUM(CASE) par statut, somme des durées des réservations active et terminee, GROUP BY objet, tri en base), StatsService (Decimal, revenu en quantize à deux décimales, taux en ROUND_HALF_UP ou None, total recalculé à partir des compteurs), fixture objets_alice, 8 tests au niveau du service.
+- Fait par Rémy : relecture avec l'aide de Claude (chat). Tests bien construits : 1 acceptée sur 8 pour l'arrondi (12,5 % donne 13, round de Python donnerait 12), taux par objet de 50 % et 0 % pour distinguer ratio global (10 %) et moyenne (25 %), durées distinctes pour les statuts exclus, deux objets de même titre pour le départage. Faiblesse corrigée à la main : le test de l'objet sans réservation ne vérifiait que la première ligne, ajout du nombre de lignes. 206 tests, lint propre.
+- Fait par Rémy : mutations. JOIN au lieu de LEFT JOIN : seul test_stats_ac_01_1_objet_sans_reservation_a_zero échoue (le piège de la requête R4 de la séance 3). Arrondi du banquier au lieu de ROUND_HALF_UP : seul test_stats_ac_01_3 échoue. Mutations annulées.
+
+## 2026-12-03 · Feature tableau de bord : étapes 2 à 4
+
+- Fait par GitHub Copilot (mode Agent) : étape 2. Schémas Pydantic construits à partir des dataclasses du service, route GET /stats avec CurrentUser et ERREUR_401, router inclus dans main.py, cas OpenAPI, 5 tests de l'API (aucun objet avec le JSON complet, 401 du visiteur, objets et réservations d'un autre prêteur absents, paramètre owner_id ignoré, revenu en chaîne "105.00" et "0.00"). 212 tests.
+- Fait par Rémy : relecture avec l'aide de Claude (chat), rien à corriger. Mutations : filtre par propriétaire retiré dans la requête, les deux tests d'AC-01.9 échouent. Route qui utilise owner_id s'il est fourni (faille d'accès direct à l'identifiant d'un autre) : seul test_stats_ac_01_9_parametre_owner_id_ignore échoue. Mutations annulées.
+- Fait par GitHub Copilot (mode Agent) : étape 3. get_stats dans api_client.py, route /tableau-de-bord sans try/except (401 laissé au gestionnaire global), lien dans le menu des utilisateurs connectés, tableau avec ligne Total, état vide, légende, taux « pas encore de décision », revenu affiché tel que reçu, titres échappés. Relecture : rien à corriger.
+- Vérifié par Rémy, étape 4 : 212 tests, lint propre, chacun des 9 critères couvert par au moins un test de la feature (avec le préfixe stats, plus aucun test d'une autre feature ne se mélange au compte). Recette dans le navigateur avec les comptes de la recette précédente : Alice voit Vélo recette (3 demandes, 1 acceptée, 1 refusée, 1 annulée, 50 %, 5 jours, 25.00 €) et Tente recette sans demande (zéros, « pas encore de décision », 0.00 €), total et légende justes. Bob, qui a fait des demandes sur le vélo d'Alice mais n'a aucun objet, voit l'état vide. Visiteur renvoyé vers /connexion?suivant=/tableau-de-bord, sans lien dans le menu, puis ramené au tableau après connexion. curl avec le jeton d'Alice et owner_id de Bob : Alice reçoit ses propres objets.
+
+## 2026-12-03 · Feature tableau de bord : revue
+
+- Fait par GitHub Copilot (mode Plan), en suivant .github/agents/relecteur.agent.md : revue de feature/tableau-de-bord dans une conversation neuve. Rien sur le code, 2 remarques de périmètre (AGENTS.md et le skill modifiés hors du plan).
+- Fait par Rémy : décisions dans docs/features/tableau-de-bord/review.md. Remarque acceptée mais changement gardé (prérequis de la feature, fait avant la fiche, tracé). Deuxième fois qu'un changement d'outillage passe dans une PR de feature : à l'avenir, une PR séparée. SUIVI et README mis à jour.
