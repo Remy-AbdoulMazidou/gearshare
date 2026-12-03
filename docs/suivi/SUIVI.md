@@ -18,8 +18,8 @@ prêteur en une requête d'agrégation, total, état vide, page et lien de navig
 
 ## Prochaine étape
 
-Fusionner la PR du tableau de bord. Puis écrire `docs/retour-experience.md`, et vérifier le
-lancement en une commande sur un clone propre.
+Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
+savoir expliquer chaque choix des trois features.
 
 ## Avancement des séances
 
@@ -47,9 +47,9 @@ lancement en une commande sur un clone propre.
 ## Rendu final
 
 - [x] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée (avis, demande de prêt)
-- [ ] Dossier `docs/` complet (fonctionnalités, traces, choix d'architecture)
-- [ ] `docs/retour-experience.md` (difficultés, pistes d'amélioration)
-- [ ] Lancement en une commande vérifié sur un clone propre
+- [x] Dossier `docs/` complet (fonctionnalités, traces, choix d'architecture)
+- [x] `docs/retour-experience.md` (difficultés, pistes d'amélioration)
+- [x] Lancement en une commande vérifié sur un clone propre (2026-12-03)
 - [ ] Lien du dépôt envoyé à l'enseignant
 
 ## Décisions

@@ -696,3 +696,9 @@ Une entrée par session de travail, la plus récente en bas.
 
 - Fait par GitHub Copilot (mode Plan), en suivant .github/agents/relecteur.agent.md : revue de feature/tableau-de-bord dans une conversation neuve. Rien sur le code, 2 remarques de périmètre (AGENTS.md et le skill modifiés hors du plan).
 - Fait par Rémy : décisions dans docs/features/tableau-de-bord/review.md. Remarque acceptée mais changement gardé (prérequis de la feature, fait avant la fiche, tracé). Deuxième fois qu'un changement d'outillage passe dans une PR de feature : à l'avenir, une PR séparée. SUIVI et README mis à jour.
+
+## 2026-12-03 · Fin de projet
+
+- Fait par Rémy : PR #6 (tableau de bord) fusionnée après la revue Copilot en niveau Lite, sans remarque, et la CI verte.
+- Vérifié par Rémy : lancement sur un clone propre dans /tmp (git clone, cp .env.example .env, docker compose up --build). Migrations jouées, inscription, connexion et tableau de bord fonctionnels.
+- Fait par Rémy : docs/retour-experience.md, rédigé avec l'aide de Claude (chat) à partir de ce journal, relu et validé par moi. Il reprend la review de la séance 1 (8 OK sur 8) sans réécrire le fichier.

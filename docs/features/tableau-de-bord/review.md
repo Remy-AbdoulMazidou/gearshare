@@ -50,3 +50,7 @@ corriger après coup sur ces étapes.
 - Les jours sont ceux des dates prévues, pas la durée réelle du prêt.
 - L'ordre alphabétique des titres dépend de la collation de la base (en_US.utf8).
 - Pas de filtre par période.
+
+## 6. Revue Copilot sur la PR
+
+Niveau Lite. Verdict « Approval recommended », aucune remarque. CI verte (lint, tests, build).
