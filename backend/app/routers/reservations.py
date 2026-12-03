@@ -106,6 +106,19 @@ def refuser_reservation(
 
 
 @router.post(
+    "/{reservation_id}/retirer",
+    response_model=ReservationRead,
+    responses={**ERREUR_401, **ERREUR_403, **ERREUR_404, **ERREUR_409},
+)
+def retirer_demande(
+    service: ReservationServiceDependency,
+    current_user: CurrentUser,
+    reservation_id: int = Path(ge=1),
+):
+    return service.withdraw(reservation_id, current_user)
+
+
+@router.post(
     "/{reservation_id}/annuler",
     response_model=ReservationRead,
     responses={**ERREUR_401, **ERREUR_403, **ERREUR_404, **ERREUR_409},

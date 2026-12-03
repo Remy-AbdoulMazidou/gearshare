@@ -351,6 +351,97 @@ def test_ac_03_5_refus_demande_deja_traitee_renvoie_409(
     assert response.status_code == 409
 
 
+def test_ac_04_1_retrait_demande_attente_renvoie_statut_annulee(
+    db: Session,
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+
+    response = client_bob.post(
+        f"/reservations/{demande.id}/retirer"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["statut"] == "annulee"
+    db.refresh(demande)
+    assert db.get(Reservation, demande.id) is demande
+    assert demande.statut == "annulee"
+
+
+def test_ac_04_2_retrait_sans_authentification_renvoie_401(
+    raw_client: TestClient,
+) -> None:
+    response = raw_client.post("/reservations/1/retirer")
+
+    assert response.status_code == 401
+
+
+def test_ac_04_3_retrait_demande_inexistante_renvoie_404(
+    client_bob: TestClient,
+) -> None:
+    response = client_bob.post("/reservations/999/retirer")
+
+    assert response.status_code == 404
+
+
+def test_ac_04_4_retrait_par_un_autre_emprunteur_renvoie_403(
+    db: Session,
+    client_alice: TestClient,
+    client_charlie: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+
+    response = client_charlie.post(
+        f"/reservations/{demande.id}/retirer"
+    )
+    assert response.status_code == 403
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/retirer"
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("statut", ["active", "refusee", "annulee"])
+def test_ac_04_5_retrait_demande_deja_traitee_renvoie_409(
+    db: Session,
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+    statut: str,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+    demande.statut = statut
+    db.flush()
+
+    response = client_bob.post(
+        f"/reservations/{demande.id}/retirer"
+    )
+
+    assert response.status_code == 409
+
+
+def test_annuler_une_demande_en_attente_renvoie_409(
+    db: Session,
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+
+    response = client_bob.post(
+        f"/reservations/{demande.id}/annuler"
+    )
+
+    assert response.status_code == 409
+    db.refresh(demande)
+    assert demande.statut == "en_attente"
+
+
 def test_ac_01_9_demandes_de_deux_emprunteurs_sur_meme_creneau_reste_en_attente(
     db: Session,
     item_velo: dict[str, Any],
