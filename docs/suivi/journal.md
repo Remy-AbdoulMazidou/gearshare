@@ -667,3 +667,9 @@ Une entrée par session de travail, la plus récente en bas.
 ## 2026-12-03 · Feature tableau de bord : préparation
 
 - Fait par Rémy : convention de nommage des tests corrigée dans AGENTS.md et dans le skill fiche-feature, avec le nom de la feature dans le nom du test. Raison : à la fin de la feature demande de prêt, le contrôle critère par test comptait des tests de la feature avis, numérotés pareil.
+
+## 2026-12-03 · Feature tableau de bord : fiche
+
+- Note sur la feature demande de prêt : les relectures des diffs ont été faites avec l'aide de Claude (chat), qui a signalé une partie des défauts (ordre 403 et 409 à l'étape 2, tests manquants à l'étape 3, 401 à l'étape 7, mélange des noms de tests à l'étape 8). J'ai lancé toutes les commandes, vérifié chaque point, décidé des corrections, fait les mutations et la recette. Même méthode pour cette feature.
+- Fait par GitHub Copilot (mode Agent), avec le skill fiche-feature : trois séries de questions de cadrage, puis docs/features/tableau-de-bord/fiche.md (1 user story, 9 critères). Il a vu seul qu'aucune migration n'est nécessaire.
+- Fait par Rémy : réponses aux questions (préparées avec l'aide de Claude), détail dans prompts.md. Relecture, 4 remarques renvoyées : réservation acceptée puis annulée qui sort du taux faute d'historique des statuts, jours calculés sur les dates prévues et réservations actives à venir, format du revenu, départage du tri. Copilot a supprimé la ligne de décision du départage au lieu de me la laisser : remise à la main. Décisions de la section 7 prises, fiche passée à validée.
