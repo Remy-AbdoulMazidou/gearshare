@@ -18,25 +18,157 @@ from app.services.reservation import ReservationService
 # Cas nominaux
 
 
-def test_creer_reservation_renvoie_201_avec_statut_active(
-    client: TestClient, item_velo: dict[str, Any], alice: User
+def test_ac_01_1_demande_creee_en_attente_renvoie_201(
+    client_bob: TestClient, item_velo: dict[str, Any], bob: User
 ) -> None:
-    response = client.post("/reservations", json={
+    response = client_bob.post("/reservations", json={
         "item_id": item_velo["id"],
         "date_debut": "2026-10-01", "date_fin": "2026-10-05",
     })
 
     assert response.status_code == 201
-    corps = response.json()
-    assert corps["id"] == 1
-    assert corps["item_id"] == item_velo["id"]
-    assert corps["borrower_id"] == alice.id
-    assert corps["statut"] == "active"
+    assert response.json()["item_id"] == item_velo["id"]
+    assert response.json()["borrower_id"] == bob.id
+    assert response.json()["statut"] == "en_attente"
+
+
+def test_ac_01_2_demande_sans_authentification_renvoie_401(
+    raw_client: TestClient, item_velo: dict[str, Any]
+) -> None:
+    response = raw_client.post("/reservations", json={
+        "item_id": item_velo["id"],
+        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
+    })
+
+    assert response.status_code == 401
+
+
+def test_ac_01_3_demande_sur_objet_inexistant_renvoie_404(
+    client_bob: TestClient,
+) -> None:
+    response = client_bob.post("/reservations", json={
+        "item_id": 999,
+        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
+    })
+
+    assert response.status_code == 404
+
+
+def test_ac_01_4_demande_sur_objet_indisponible_renvoie_409(
+    db: Session,
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+) -> None:
+    item = db.get(Item, item_velo["id"])
+    assert item is not None
+    item.disponible = False
+    db.flush()
+
+    response = client_bob.post("/reservations", json={
+        "item_id": item_velo["id"],
+        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
+    })
+
+    assert response.status_code == 409
+
+
+def test_ac_01_5_demande_sur_son_propre_objet_renvoie_403(
+    client_alice: TestClient, item_velo: dict[str, Any]
+) -> None:
+    response = client_alice.post("/reservations", json={
+        "item_id": item_velo["id"],
+        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
+    })
+
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize(
+    ("date_debut", "date_fin"),
+    [
+        ("2026-10-05", "2026-10-01"),
+        ("2026-10-01", "2026-10-01"),
+    ],
+)
+def test_ac_01_6_dates_fin_inferieure_ou_egale_au_debut_renvoie_422(
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+    date_debut: str,
+    date_fin: str,
+) -> None:
+    response = client_bob.post("/reservations", json={
+        "item_id": item_velo["id"],
+        "date_debut": date_debut, "date_fin": date_fin,
+    })
+
+    assert response.status_code == 422
+
+
+def test_ac_01_7_demande_chevauchant_reservation_active_renvoie_409(
+    db: Session,
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+    third_user: User,
+) -> None:
+    db.add(Reservation(
+        item_id=item_velo["id"],
+        borrower_id=third_user.id,
+        date_debut=date(2026, 10, 1),
+        date_fin=date(2026, 10, 5),
+        statut="active",
+    ))
+    db.flush()
+
+    response = client_bob.post("/reservations", json={
+        "item_id": item_velo["id"],
+        "date_debut": "2026-10-03", "date_fin": "2026-10-07",
+    })
+
+    assert response.status_code == 409
+
+
+def test_ac_01_8_seconde_demande_en_attente_chevauchante_renvoie_409(
+    client_bob: TestClient, item_velo: dict[str, Any]
+) -> None:
+    payload = {
+        "item_id": item_velo["id"],
+        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
+    }
+    premiere = client_bob.post("/reservations", json=payload)
+    seconde = client_bob.post("/reservations", json={
+        **payload,
+        "date_debut": "2026-10-03", "date_fin": "2026-10-07",
+    })
+
+    assert premiere.status_code == 201
+    assert seconde.status_code == 409
+
+
+def test_ac_01_9_demandes_de_deux_emprunteurs_sur_meme_creneau_reste_en_attente(
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+    third_user: User,
+) -> None:
+    service = _reservation_service(db)
+    demandes = [
+        service.create(
+            ReservationCreate(
+                item_id=item_velo["id"],
+                date_debut=date(2026, 10, 1),
+                date_fin=date(2026, 10, 5),
+            ),
+            emprunteur,
+        )
+        for emprunteur in (bob, third_user)
+    ]
+
+    assert [demande.statut for demande in demandes] == ["en_attente", "en_attente"]
 
 
 @pytest.mark.parametrize(
     ("client_fixture", "status_code"),
-    [("raw_client", 401), ("client_alice", 201), ("client_bob", 201)],
+    [("raw_client", 401), ("client_alice", 403), ("client_bob", 201)],
 )
 def test_matrice_creation_reservation(
     request: pytest.FixtureRequest,
@@ -164,7 +296,12 @@ def test_annuler_reservation_inexistante_renvoie_404(client: TestClient) -> None
 
 @pytest.mark.parametrize(
     ("client_fixture", "status_code"),
-    [("raw_client", 401), ("client_alice", 200), ("client_bob", 403)],
+    [
+        ("raw_client", 401),
+        ("client_alice", 200),
+        ("client_bob", 200),
+        ("client_charlie", 403),
+    ],
 )
 def test_matrice_annulation_reservation(
     request: pytest.FixtureRequest,
@@ -183,39 +320,43 @@ def test_matrice_annulation_reservation(
 
 
 def test_un_tiers_ne_peut_pas_annuler_une_reservation(
-    client_alice: TestClient,
     client_bob: TestClient,
-    item_velo: dict[str, Any],
+    client_charlie: TestClient,
+    reservation_active: dict[str, Any],
 ) -> None:
-    reservation = client_alice.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
-    }).json()
-    response = client_bob.post(f"/reservations/{reservation['id']}/annuler")
+    response = client_charlie.post(
+        f"/reservations/{reservation_active['id']}/annuler"
+    )
 
     assert response.status_code == 403
-    assert client_bob.get(f"/reservations/{reservation['id']}").json()["statut"] == "active"
+    assert client_bob.get(
+        f"/reservations/{reservation_active['id']}"
+    ).json()["statut"] == "active"
 
 
 def test_emprunteur_et_proprietaire_peuvent_annuler_une_reservation(
+    db: Session,
     client_alice: TestClient,
     client_bob: TestClient,
-    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
 ) -> None:
-    reservation = client_bob.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-10-01", "date_fin": "2026-10-05",
-    }).json()
-    response = client_bob.post(f"/reservations/{reservation['id']}/annuler")
+    response = client_bob.post(
+        f"/reservations/{reservation_active['id']}/annuler"
+    )
     assert response.status_code == 200
     assert response.json()["statut"] == "annulee"
 
-    second_reservation = client_bob.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-10-10", "date_fin": "2026-10-15",
-    }).json()
+    second_reservation = Reservation(
+        item_id=reservation_active["item_id"],
+        borrower_id=reservation_active["borrower_id"],
+        date_debut=date(2026, 10, 10),
+        date_fin=date(2026, 10, 15),
+        statut="active",
+    )
+    db.add(second_reservation)
+    db.flush()
     response = client_alice.post(
-        f"/reservations/{second_reservation['id']}/annuler"
+        f"/reservations/{second_reservation.id}/annuler"
     )
 
     assert response.status_code == 200
@@ -393,10 +534,14 @@ def test_service_refuse_annulation_d_une_reservation_non_active(
     db: Session, item_velo: dict[str, Any], bob: User
 ) -> None:
     service = _reservation_service(db)
-    reservation = service.create(ReservationCreate(
+    reservation = Reservation(
         item_id=item_velo["id"],
+        borrower_id=bob.id,
         date_debut=date(2026, 12, 1), date_fin=date(2026, 12, 5),
-    ), bob)
+        statut="active",
+    )
+    db.add(reservation)
+    db.flush()
     service.cancel(reservation.id, bob)
 
     with pytest.raises(ConflitMetier, match="non active"):
@@ -532,29 +677,36 @@ def test_base_accepte_une_reservation_jointive(
     assert reservation.id is not None
 
 
-def test_course_sur_la_contrainte_exclude_renvoie_409(
+def test_ac_01_8_course_simulee_renvoie_409(
     client_bob: TestClient,
-    reservation_active: dict[str, Any],
+    item_velo: dict[str, Any],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    premiere_demande = client_bob.post("/reservations", json={
+        "item_id": item_velo["id"],
+        "date_debut": "2026-10-01",
+        "date_fin": "2026-10-05",
+    })
+    assert premiere_demande.status_code == 201
+
     monkeypatch.setattr(
         ReservationRepository,
-        "has_active_overlap",
-        lambda self, item_id, date_debut, date_fin: False,
+        "has_pending_overlap",
+        lambda self, item_id, borrower_id, date_debut, date_fin: False,
     )
 
     response = client_bob.post("/reservations", json={
-        "item_id": reservation_active["item_id"],
+        "item_id": item_velo["id"],
         "date_debut": "2026-10-03",
         "date_fin": "2026-10-07",
     })
 
     assert response.status_code == 409
     assert response.json() == {
-        "detail": "Le créneau demandé est déjà réservé"
+        "detail": "Une demande en attente chevauche déjà ce créneau"
     }
     reservations = client_bob.get(
-        "/reservations", params={"item_id": reservation_active["item_id"]}
+        "/reservations", params={"item_id": item_velo["id"]}
     )
     assert reservations.status_code == 200
     assert len(reservations.json()) == 1
@@ -562,17 +714,10 @@ def test_course_sur_la_contrainte_exclude_renvoie_409(
 
 def test_ac_01_1_cloture_reservation_active_terminee(
     client_alice: TestClient,
-    client_bob: TestClient,
-    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
 ) -> None:
-    reservation = client_bob.post("/reservations", json={
-        "item_id": item_velo["id"],
-        "date_debut": "2026-12-01",
-        "date_fin": "2026-12-05",
-    }).json()
-
     response = client_alice.post(
-        f"/reservations/{reservation['id']}/cloturer"
+        f"/reservations/{reservation_active['id']}/cloturer"
     )
 
     assert response.status_code == 200

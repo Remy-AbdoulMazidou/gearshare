@@ -42,7 +42,7 @@ def list_reservations(
     "",
     response_model=ReservationRead,
     status_code=201,
-    responses={**ERREUR_401, **ERREUR_404, **ERREUR_409},
+    responses={**ERREUR_401, **ERREUR_403, **ERREUR_404, **ERREUR_409},
 )
 def create_reservation(
     payload: ReservationCreate,

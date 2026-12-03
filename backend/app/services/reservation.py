@@ -46,18 +46,30 @@ class ReservationService:
         item = self.item_repository.get(payload.item_id)
         if item is None:
             raise RessourceIntrouvable(f"Item {payload.item_id} introuvable")
+        if item.owner_id == current_user.id:
+            raise AccesRefuse("Un propriétaire ne peut pas demander son propre item")
         if not item.disponible:
             raise ConflitMetier(f"Item {payload.item_id} indisponible")
         if self.repository.has_active_overlap(
             payload.item_id, payload.date_debut, payload.date_fin
         ):
             raise ConflitMetier("Le créneau demandé est déjà réservé")
+        if self.repository.has_pending_overlap(
+            payload.item_id,
+            current_user.id,
+            payload.date_debut,
+            payload.date_fin,
+        ):
+            raise ConflitMetier(
+                "Une demande en attente chevauche déjà ce créneau"
+            )
         return self.repository.add(
             Reservation(
                 item_id=payload.item_id,
                 borrower_id=current_user.id,
                 date_debut=payload.date_debut,
                 date_fin=payload.date_fin,
+                statut="en_attente",
             )
         )
 
