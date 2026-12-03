@@ -52,3 +52,19 @@ Relecture du plan par Rémy. Corrige docs/features/demande-pret/plan.md avec ces
 11. Corrige la décision : « Un même emprunteur ne peut pas avoir deux demandes en attente qui se chevauchent sur le même objet. »
 12. Précise que l'annulation existante (POST /annuler et PATCH) ne s'applique toujours qu'aux réservations actives, et que retirer est la seule action sur une demande en attente côté emprunteur.
 ```
+
+## Étape 1 du plan : statuts et contrainte des demandes en attente
+
+Mode Interactive, nouvelle session.
+
+```text
+Implémente uniquement l'étape 1 de docs/features/demande-pret/plan.md.
+Lis d'abord AGENTS.md, docs/features/demande-pret/fiche.md et docs/features/demande-pret/plan.md.
+Ne modifie que les fichiers listés dans l'étape 1.
+Génère la migration avec la commande alembic d'AGENTS.md, puis complète-la à la main : autogenerate ne voit ni le changement du CHECK statut_valide ni les contraintes EXCLUDE.
+Mets aussi la nouvelle contrainte dans le modèle, pour que alembic check passe.
+Montre-moi upgrade() et downgrade() en entier, puis arrête-toi. N'applique pas la migration avant ma validation.
+Ne lance ni git commit ni git push.
+```
+
+Copilot a laissé le Literal du schéma de lecture intact, car backend/app/schemas/reservation.py n'était pas dans les fichiers de l'étape 1. Corrigé à la main, sans nouveau prompt.
