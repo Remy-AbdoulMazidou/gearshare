@@ -107,6 +107,33 @@ class ApiClient:
             },
         )
 
+    def accept_reservation(
+        self, token: str | None, reservation_id: int
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            f"/reservations/{reservation_id}/accepter",
+            token=token,
+        )
+
+    def reject_reservation(
+        self, token: str | None, reservation_id: int
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            f"/reservations/{reservation_id}/refuser",
+            token=token,
+        )
+
+    def withdraw_reservation(
+        self, token: str | None, reservation_id: int
+    ) -> dict[str, Any]:
+        return self._send(
+            "POST",
+            f"/reservations/{reservation_id}/retirer",
+            token=token,
+        )
+
     def update_reservation_statut(
         self, token: str | None, reservation_id: int, statut: str
     ) -> dict[str, Any]:
