@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Tableau de bord — GearShare{% endblock %}
+
+{% block content %}
+<h1>Tableau de bord</h1>
+
+{% if not stats.objets %}
+  <p>Vous n’avez encore publié aucun objet</p>
+{% endif %}
+
+<table>
+  <thead>
+    <tr>
+      <th>Objet</th>
+      <th>Demandes</th>
+      <th>En attente</th>
+      <th>Acceptées</th>
+      <th>Refusées</th>
+      <th>Annulées</th>
+      <th>Taux</th>
+      <th>Jours prêtés ou réservés</th>
+      <th>Revenu estimé</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for objet in stats.objets %}
+      <tr>
+        <td><a href="/items/{{ objet.item_id }}">{{ objet.titre }}</a></td>
+        <td>{{ objet.demandes }}</td>
+        <td>{{ objet.en_attente }}</td>
+        <td>{{ objet.acceptees }}</td>
+        <td>{{ objet.refusees }}</td>
+        <td>{{ objet.annulees }}</td>
+        <td>
+          {% if objet.taux_acceptation is none %}
+            pas encore de décision
+          {% else %}
+            {{ objet.taux_acceptation }} %
+          {% endif %}
+        </td>
+        <td>{{ objet.jours }}</td>
+        <td>{{ objet.revenu }} €</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+  <tfoot>
+    <tr>
+      <th>Total</th>
+      <td>{{ stats.total.demandes }}</td>
+      <td>{{ stats.total.en_attente }}</td>
+      <td>{{ stats.total.acceptees }}</td>
+      <td>{{ stats.total.refusees }}</td>
+      <td>{{ stats.total.annulees }}</td>
+      <td>
+        {% if stats.total.taux_acceptation is none %}
+          pas encore de décision
+        {% else %}
+          {{ stats.total.taux_acceptation }} %
+        {% endif %}
+      </td>
+      <td>{{ stats.total.jours }}</td>
+      <td>{{ stats.total.revenu }} €</td>
+    </tr>
+  </tfoot>
+</table>
+
+<p>
+  Le taux ne compte ni les demandes en attente ni les demandes annulées.
+  Les jours sont calculés sur les dates prévues, avec la date de fin exclue.
+  Le revenu utilise le tarif journalier actuel.
+</p>
+{% endblock %}

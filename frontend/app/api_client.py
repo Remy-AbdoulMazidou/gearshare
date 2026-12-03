@@ -58,6 +58,9 @@ class ApiClient:
     def get_current_user(self, token: str | None) -> dict[str, Any]:
         return self._send("GET", "/auth/me", token=token)
 
+    def get_stats(self, token: str | None) -> dict[str, Any]:
+        return self._send("GET", "/stats", token=token)
+
     def login(self, email: str, password: str) -> dict[str, Any]:
         return self._send(
             "POST",
