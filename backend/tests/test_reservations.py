@@ -406,7 +406,7 @@ def test_service_refuse_annulation_d_une_reservation_non_active(
 # Contrainte EXCLUDE en base
 
 
-def test_base_refuse_une_reservation_active_chevauchante(
+def test_ac_02_6_base_refuse_deux_reservations_actives_chevauchantes(
     db: Session,
     reservation_active: dict[str, Any],
     bob: User,
@@ -422,6 +422,74 @@ def test_base_refuse_une_reservation_active_chevauchante(
         with db.begin_nested():
             db.add(reservation)
             db.flush()
+
+
+def test_ac_01_8_base_refuse_une_demande_attente_chevauchante_du_meme_emprunteur(
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 1),
+        date_fin=date(2026, 10, 5),
+        statut="en_attente",
+    )
+    db.add(demande)
+    db.flush()
+
+    demande_chevauchante = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 3),
+        date_fin=date(2026, 10, 7),
+        statut="en_attente",
+    )
+    with pytest.raises(IntegrityError, match="reservations_pending_no_overlap"):
+        with db.begin_nested():
+            db.add(demande_chevauchante)
+            db.flush()
+
+
+def test_ac_01_9_base_accepte_plusieurs_demandes_sur_meme_creneau(
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+    third_user: User,
+) -> None:
+    demandes = [
+        Reservation(
+            item_id=item_velo["id"],
+            borrower_id=emprunteur.id,
+            date_debut=date(2026, 10, 1),
+            date_fin=date(2026, 10, 5),
+            statut="en_attente",
+        )
+        for emprunteur in (bob, third_user)
+    ]
+    db.add_all(demandes)
+    db.flush()
+
+    assert [demande.statut for demande in demandes] == ["en_attente", "en_attente"]
+
+
+def test_ac_02_6_base_accepte_une_demande_apres_prise_du_creneau(
+    db: Session,
+    reservation_active: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = Reservation(
+        item_id=reservation_active["item_id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 3),
+        date_fin=date(2026, 10, 7),
+        statut="en_attente",
+    )
+    db.add(demande)
+    db.flush()
+
+    assert demande.statut == "en_attente"
 
 
 def test_base_accepte_un_chevauchement_apres_annulation(

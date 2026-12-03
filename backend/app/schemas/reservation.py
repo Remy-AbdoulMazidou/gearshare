@@ -32,4 +32,4 @@ class ReservationRead(BaseModel):
     borrower_id: int
     date_debut: date
     date_fin: date
-    statut: Literal["active", "annulee", "terminee"]
+    statut: Literal["en_attente", "active", "terminee", "annulee", "refusee"]
