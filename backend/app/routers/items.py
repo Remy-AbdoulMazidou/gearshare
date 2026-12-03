@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, Path, Query, Response
 from app.api.deps import CurrentUser, DbSession
 from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
-from app.schemas.error import ERREUR_401, ERREUR_403, ERREUR_404
+from app.schemas.error import ERREUR_401, ERREUR_403, ERREUR_404, ERREUR_409
 from app.schemas.item import ItemCreate, ItemDetail, ItemRead, ItemUpdate
 from app.services.item import ItemService
 
@@ -87,7 +87,7 @@ def update_item(
     "/{item_id}",
     status_code=204,
     response_class=Response,
-    responses={**ERREUR_401, **ERREUR_403, **ERREUR_404},
+    responses={**ERREUR_401, **ERREUR_403, **ERREUR_404, **ERREUR_409},
 )
 def delete_item(
     service: ItemServiceDependency,

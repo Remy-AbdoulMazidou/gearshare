@@ -12,7 +12,7 @@ from app.main import app
         ("get", "/items/{item_id}", [404]),
         ("put", "/items/{item_id}", [401, 403, 404]),
         ("patch", "/items/{item_id}", [401, 403, 404]),
-        ("delete", "/items/{item_id}", [401, 403, 404]),
+        ("delete", "/items/{item_id}", [401, 403, 404, 409]),
         ("get", "/reservations", [401]),
         ("get", "/stats", [401]),
         ("post", "/reservations", [401, 403, 404, 409]),
