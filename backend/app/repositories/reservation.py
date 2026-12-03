@@ -25,6 +25,20 @@ class ReservationRepository:
         self.db.flush()
         return reservation
 
+    def activate(self, reservation: Reservation) -> Reservation:
+        try:
+            with self.db.begin_nested():
+                reservation.statut = "active"
+                self.db.flush()
+        except IntegrityError as exc:
+            constraint_name = exc.orig.diag.constraint_name
+            if constraint_name == ACTIVE_EXCLUDE_CONSTRAINT_NAME:
+                raise ConflitMetier(
+                    "Le créneau demandé est déjà réservé"
+                ) from exc
+            raise
+        return reservation
+
     def list(
         self,
         *,

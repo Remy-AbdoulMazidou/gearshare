@@ -24,6 +24,11 @@ from app.main import app
         ),
         (
             "post",
+            "/reservations/{reservation_id}/accepter",
+            [401, 403, 404, 409],
+        ),
+        (
+            "post",
             "/reservations/{reservation_id}/cloturer",
             [401, 403, 404, 409],
         ),

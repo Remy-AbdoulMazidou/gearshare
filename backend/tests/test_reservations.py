@@ -144,6 +144,139 @@ def test_ac_01_8_seconde_demande_en_attente_chevauchante_renvoie_409(
     assert seconde.status_code == 409
 
 
+def test_ac_02_1_acceptation_transforme_demande_en_reservation_active(
+    db: Session,
+    client_alice: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+    third_user: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+    autre_demande = _create_pending_reservation(
+        db, item_velo["id"], third_user.id
+    )
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/accepter"
+    )
+
+    assert response.status_code == 200
+    assert response.json()["statut"] == "active"
+    db.refresh(autre_demande)
+    assert autre_demande.statut == "en_attente"
+
+
+def test_ac_02_2_acceptation_sans_authentification_renvoie_401(
+    raw_client: TestClient,
+) -> None:
+    response = raw_client.post("/reservations/1/accepter")
+
+    assert response.status_code == 401
+
+
+def test_ac_02_3_acceptation_demande_inexistante_renvoie_404(
+    client_alice: TestClient,
+) -> None:
+    response = client_alice.post("/reservations/999/accepter")
+
+    assert response.status_code == 404
+
+
+def test_ac_02_4_acceptation_par_un_non_proprietaire_renvoie_403(
+    db: Session,
+    client_bob: TestClient,
+    client_charlie: TestClient,
+    item_velo: dict[str, Any],
+    third_user: User,
+) -> None:
+    demande = _create_pending_reservation(
+        db, item_velo["id"], third_user.id
+    )
+
+    response = client_bob.post(
+        f"/reservations/{demande.id}/accepter"
+    )
+    assert response.status_code == 403
+
+    response = client_charlie.post(
+        f"/reservations/{demande.id}/accepter"
+    )
+    assert response.status_code == 403
+
+
+@pytest.mark.parametrize("statut", ["active", "refusee", "annulee"])
+def test_ac_02_5_acceptation_demande_deja_traitee_renvoie_409(
+    db: Session,
+    client_alice: TestClient,
+    item_velo: dict[str, Any],
+    bob: User,
+    statut: str,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+    demande.statut = statut
+    db.flush()
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/accepter"
+    )
+
+    assert response.status_code == 409
+
+
+def test_ac_02_6_acceptation_sur_creneau_devenu_occupe_renvoie_409(
+    db: Session,
+    client_alice: TestClient,
+    item_velo: dict[str, Any],
+    third_user: User,
+    reservation_active: dict[str, Any],
+) -> None:
+    demande = _create_pending_reservation(
+        db, item_velo["id"], third_user.id,
+        date(2026, 10, 3), date(2026, 10, 7),
+    )
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/accepter"
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {
+        "detail": "Le créneau demandé est déjà réservé"
+    }
+    db.refresh(demande)
+    assert demande.statut == "en_attente"
+
+
+def test_ac_02_6_acceptation_concurrente_renvoie_409(
+    db: Session,
+    client_alice: TestClient,
+    item_velo: dict[str, Any],
+    third_user: User,
+    reservation_active: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    demande = _create_pending_reservation(
+        db, item_velo["id"], third_user.id,
+        date(2026, 10, 3), date(2026, 10, 7),
+    )
+    monkeypatch.setattr(
+        ReservationRepository,
+        "has_active_overlap",
+        lambda self, item_id, date_debut, date_fin: False,
+    )
+
+    response = client_alice.post(
+        f"/reservations/{demande.id}/accepter"
+    )
+
+    assert response.status_code == 409
+    assert response.json() == {
+        "detail": "Le créneau demandé est déjà réservé"
+    }
+    db.refresh(demande)
+    assert demande.statut == "en_attente"
+
+
 def test_ac_01_9_demandes_de_deux_emprunteurs_sur_meme_creneau_reste_en_attente(
     db: Session,
     item_velo: dict[str, Any],
@@ -504,6 +637,25 @@ def _reservation_service(db: Session) -> ReservationService:
     return ReservationService(
         ReservationRepository(db), ItemRepository(db)
     )
+
+
+def _create_pending_reservation(
+    db: Session,
+    item_id: int,
+    borrower_id: int,
+    date_debut: date = date(2026, 10, 1),
+    date_fin: date = date(2026, 10, 5),
+) -> Reservation:
+    demande = Reservation(
+        item_id=item_id,
+        borrower_id=borrower_id,
+        date_debut=date_debut,
+        date_fin=date_fin,
+        statut="en_attente",
+    )
+    db.add(demande)
+    db.flush()
+    return demande
 
 
 def test_service_refuse_un_item_inexistant(

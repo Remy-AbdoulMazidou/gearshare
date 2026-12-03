@@ -73,6 +73,26 @@ class ReservationService:
             )
         )
 
+    def accept(
+        self, reservation_id: int, current_user: User
+    ) -> Reservation:
+        reservation = self.get(reservation_id)
+        if reservation.item.owner_id != current_user.id:
+            raise AccesRefuse(
+                f"Accès refusé pour la réservation {reservation_id}"
+            )
+        if reservation.statut != "en_attente":
+            raise ConflitMetier(
+                f"Réservation {reservation_id} non en attente"
+            )
+        if self.repository.has_active_overlap(
+            reservation.item_id,
+            reservation.date_debut,
+            reservation.date_fin,
+        ):
+            raise ConflitMetier("Le créneau demandé est déjà réservé")
+        return self.repository.activate(reservation)
+
     def cancel(self, reservation_id: int, current_user: User) -> Reservation:
         reservation = self.get(reservation_id)
         item = self.item_repository.get(reservation.item_id)
