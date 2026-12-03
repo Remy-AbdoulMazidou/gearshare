@@ -45,5 +45,5 @@ class Item(Base):
 
     owner: Mapped["User"] = relationship(back_populates="items")
     reservations: Mapped[list["Reservation"]] = relationship(
-        back_populates="item", cascade="all, delete-orphan"
+        back_populates="item", passive_deletes="all"
     )

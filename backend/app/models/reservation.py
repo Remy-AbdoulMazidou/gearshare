@@ -47,7 +47,7 @@ class Reservation(Base):
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     item_id: Mapped[int] = mapped_column(
-        BigInteger, ForeignKey("items.id", ondelete="CASCADE"), nullable=False, index=True
+        BigInteger, ForeignKey("items.id", ondelete="RESTRICT"), nullable=False, index=True
     )
     borrower_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("users.id"), nullable=False, index=True

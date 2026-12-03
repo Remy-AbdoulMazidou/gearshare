@@ -193,6 +193,21 @@ def test_tiers_recoit_403_avant_conflit_de_reservation(
     assert response.status_code == 403
 
 
+def test_suppression_concurrente_renvoie_409(
+    client_alice: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(ItemRepository, "has_reservations", lambda self, item_id: False)
+
+    response = client_alice.delete(f"/items/{item_velo['id']}")
+
+    assert response.status_code == 409
+    assert db.get(Reservation, reservation_active["id"]) is not None
+
+
 # Validation
 
 
