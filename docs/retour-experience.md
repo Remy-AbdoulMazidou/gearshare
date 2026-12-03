@@ -26,7 +26,7 @@ features.
 - Ses tests sont bien pensés quand le prompt donne le piège : 1 acceptée sur 8 pour l'arrondi des
   moitiés, des durées toutes différentes pour les statuts exclus, `limit=1` pour prouver que le
   filtre passe avant la pagination.
-- Le découpage en étapes, avec un commit par étape, rend chaque diff relisible.
+- Le découpage en étapes, avec un commit par étape, rend chaque diff facile à relire.
 
 Le plus gros gain n'est pas venu de l'agent lui-même, mais de la précision du prompt. Quand je
 donnais les cas limites à l'avance (l'autre partie de la demande reçoit aussi 403, l'arrondi, le
@@ -54,18 +54,18 @@ demande de prêt, sans ces consignes, il avait oublié deux cas de test.
 
 C'est là que l'agent s'est le plus trompé. Sur les trois features, chaque plan avait des trous :
 
-- des fichiers oubliés dans une étape : `tests/test_avis.py`, `conftest.py`,
+- Des fichiers oubliés dans une étape : `tests/test_avis.py`, `conftest.py`,
   `schemas/reservation.py`, `api/deps.py`. Comme je dis à l'agent de ne toucher qu'aux fichiers
-  listés, il les laisse de côté ou sort du périmètre ;
-- le passage de la création « en attente » cassait tous les tests qui supposaient une réservation
-  active, et le plan ne le voyait pas ;
-- accepter une demande est une mise à jour du statut : sans traduction de l'erreur de contrainte,
-  deux acceptations simultanées donnaient une 500 ;
+  listés, il les laisse de côté ou sort du périmètre.
+- Le passage de la création « en attente » cassait tous les tests qui supposaient une réservation
+  active, et le plan ne le voyait pas.
+- Accepter une demande est une mise à jour du statut : sans traduction de l'erreur de contrainte,
+  deux acceptations simultanées donnaient une 500.
 - `GET /reservations/{id}` n'était pas dans le plan, alors que tout utilisateur connecté pouvait y
-  lire la demande d'un autre ;
-- de faux tests backend pour des boutons du frontend ;
-- une étape trop grosse pour être relue et mutée (tableau de bord) ;
-- le planificateur a mis lui-même un plan au statut validé, et a supprimé une ligne de décision qui
+  lire la demande d'un autre.
+- De faux tests backend pour des boutons du frontend.
+- Une étape trop grosse pour être relue et mutée (tableau de bord).
+- Le planificateur a mis lui-même un plan au statut validé, et a supprimé une ligne de décision qui
   m'était réservée.
 
 Je les ai vus en relisant chaque plan avec la checklist du prof, avant toute ligne de code. J'ai
