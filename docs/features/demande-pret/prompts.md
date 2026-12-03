@@ -105,3 +105,23 @@ Temps 2 de l'étape 2 : adapte les tests existants qui échouent. Règles :
 À la fin, donne le nombre de tests avant et après, la liste des tests supprimés ou ajoutés, puis lance la suite complète et la commande de lint d'AGENTS.md.
 Ne lance ni git commit ni git push.
 ```
+
+## Étape 3 du plan : accepter une demande
+
+Nouvelle session, mode Interactive.
+
+```text
+Implémente uniquement l'étape 3 de docs/features/demande-pret/plan.md (accepter une demande).
+Lis d'abord AGENTS.md, docs/features/demande-pret/fiche.md et l'étape 3 du plan.
+Ne touche qu'aux fichiers listés dans l'étape 3.
+
+Points précis :
+- Ordre des vérifications : 404, puis 403 (reservation.item.owner_id), puis 409 (statut différent de en_attente, puis créneau déjà pris par une réservation active).
+- Le passage à active se fait dans le repository, dans un begin_nested(). Le changement de statut doit être fait à l'intérieur du bloc with, avant le flush : si on modifie l'objet avant d'ouvrir le savepoint, l'erreur part au moment où le savepoint s'ouvre, hors du try.
+- Traduction de l'erreur : convention de AGENTS.md, seulement pour reservations_active_no_overlap.
+- test_ac_02_6_acceptation_concurrente_renvoie_409 : une réservation active existe déjà sur le créneau, has_active_overlap est neutralisé par monkeypatch, l'acceptation renvoie 409 avec le message de conflit, et la demande est toujours en_attente après coup.
+
+À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
+
+Deux tests complétés à la main après la relecture, sans nouveau prompt.
