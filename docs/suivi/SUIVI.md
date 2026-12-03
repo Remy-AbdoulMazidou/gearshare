@@ -2,19 +2,13 @@
 
 Dernière mise à jour : 2026-12-03
 
-## En cours
+## État du projet
 
-Séance 5 terminée (100 tests). Fonctionnalité 01 : la contrainte `EXCLUDE` des réservations est
-dans une migration Alembic, l'API répond 409 en cas de course. Attaque temporelle sur le login
-corrigée. Erreurs 401, 403, 404 et 409 documentées dans OpenAPI, 119 tests verts. CI GitHub Actions
-(lint ruff, tests sur PostgreSQL 16, build Docker) sur chaque PR.
-Chaque changement passe par une branche et une pull request.
-Séance 6 terminée sur la branche `feature/avis` : `AGENTS.md`, skill `fiche-feature`, agents
-planificateur et relecteur, feature avis (fiche et plan validés, 6 étapes, revue, 150 tests).
-Feature demande de prêt terminée sur la branche `feature/demande-pret` (PR #5) : demande en
-attente, acceptation, refus, retrait, visibilité selon les droits, interface, 198 tests, revue.
-Feature tableau de bord terminée sur la branche `feature/tableau-de-bord` : statistiques du
-prêteur en une requête d'agrégation, total, état vide, page et lien de navigation, 212 tests, revue.
+Projet terminé. Socle des séances 1 à 6 en place (API en couches, PostgreSQL et Alembic, JWT,
+frontend, Docker Compose, lint et CI). Quatre fonctionnalités ajoutées (pas de double réservation,
+avis, demande de prêt, tableau de bord) et un correctif (suppression d'un objet réservé), chacun
+par une branche et une pull request. 216 tests, couverture 98 %, lancement vérifié sur un clone
+propre, retour d'expérience écrit.
 
 ## Prochaine étape
 
@@ -46,7 +40,7 @@ savoir expliquer chaque choix des trois features.
 
 ## Rendu final
 
-- [x] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée (avis, demande de prêt)
+- [x] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée (avis, demande de prêt, tableau de bord)
 - [x] Dossier `docs/` complet (fonctionnalités, traces, choix d'architecture)
 - [x] `docs/retour-experience.md` (difficultés, pistes d'amélioration)
 - [x] Lancement en une commande vérifié sur un clone propre (2026-12-03)
@@ -95,4 +89,6 @@ savoir expliquer chaque choix des trois features.
 - Réglé le 2026-12-03 par la feature demande de prêt : un tiers ne voit plus qui emprunte quoi.
 - Réglé le 2026-12-03 : la convention des noms de tests contient le nom de la feature
   (`test_stats_ac_...`). Les tests des features avis et demande de prêt gardent l'ancien format.
+- Réglé le 2026-12-03 (PR #8) : supprimer un objet effaçait en cascade ses réservations et ses
+  avis. Refus en 409, clé étrangère en `RESTRICT` (`docs/correctifs/suppression-objet.md`).
 - Date de rendu : à confirmer (synthèse annoncée par l'enseignant).
