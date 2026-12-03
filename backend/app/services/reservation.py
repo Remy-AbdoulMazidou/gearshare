@@ -5,7 +5,7 @@ from app.models.reservation import Reservation
 from app.models.user import User
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
-from app.schemas.reservation import ReservationCreate
+from app.schemas.reservation import ReservationCreate, ReservationRead
 
 logger = logging.getLogger(__name__)
 
@@ -26,11 +26,18 @@ class ReservationService:
     def list(
         self,
         *,
+        current_user: User | None = None,
         item_id: int | None = None,
         skip: int = 0,
         limit: int = 20,
-    ) -> list[Reservation]:
-        return self.repository.list(item_id=item_id, skip=skip, limit=limit)
+    ) -> list[ReservationRead]:
+        rows = self.repository.list_visible(
+            user_id=current_user.id if current_user is not None else None,
+            item_id=item_id,
+            skip=skip,
+            limit=limit,
+        )
+        return [self._to_read(row, current_user) for row in rows]
 
     def get(self, reservation_id: int) -> Reservation:
         reservation = self.repository.get(reservation_id)
@@ -39,6 +46,41 @@ class ReservationService:
                 f"Réservation {reservation_id} introuvable"
             )
         return reservation
+
+    def get_visible(
+        self, reservation_id: int, current_user: User
+    ) -> ReservationRead:
+        row = self.repository.get_visible(reservation_id, current_user.id)
+        if row is None:
+            raise RessourceIntrouvable(
+                f"Réservation {reservation_id} introuvable"
+            )
+        return self._to_read(row, current_user)
+
+    @staticmethod
+    def _to_read(
+        row: tuple[Reservation, int, str],
+        current_user: User | None,
+    ) -> ReservationRead:
+        reservation, owner_id, borrower_display_name = row
+        is_owner = current_user is not None and owner_id == current_user.id
+        is_borrower = (
+            current_user is not None
+            and reservation.borrower_id == current_user.id
+        )
+        return ReservationRead(
+            id=reservation.id,
+            item_id=reservation.item_id,
+            borrower_id=(
+                reservation.borrower_id if is_owner or is_borrower else None
+            ),
+            borrower_display_name=(
+                borrower_display_name if is_owner else None
+            ),
+            date_debut=reservation.date_debut,
+            date_fin=reservation.date_fin,
+            statut=reservation.statut,
+        )
 
     def create(
         self, payload: ReservationCreate, current_user: User

@@ -35,24 +35,42 @@ def get_current_user(
     token: Annotated[str | None, Depends(oauth2_scheme)],
     db: DbSession,
 ) -> User:
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Authentification invalide",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    user = _authenticate_user(token, db)
+    if user is None:
+        raise _credentials_exception()
+    return user
+
+
+def get_optional_current_user(
+    token: Annotated[str | None, Depends(oauth2_scheme)],
+    db: DbSession,
+) -> User | None:
+    return _authenticate_user(token, db)
+
+
+def _authenticate_user(token: str | None, db: Session) -> User | None:
     if token is None:
-        raise credentials_exception
+        return None
 
     try:
         payload = decode_access_token(token)
         user_id = int(payload["sub"])
     except (KeyError, TypeError, ValueError, OverflowError, jwt.PyJWTError):
-        raise credentials_exception from None
+        raise _credentials_exception() from None
 
     user = UserRepository(db).get(user_id)
     if user is None:
-        raise credentials_exception
+        raise _credentials_exception()
     return user
 
 
+def _credentials_exception() -> HTTPException:
+    return HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="Authentification invalide",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
 CurrentUser = Annotated[User, Depends(get_current_user)]
+OptionalCurrentUser = Annotated[User | None, Depends(get_optional_current_user)]

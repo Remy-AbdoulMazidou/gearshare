@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.deps import CurrentUser, DbSession
+from app.api.deps import CurrentUser, DbSession, OptionalCurrentUser
 from app.repositories.item import ItemRepository
 from app.repositories.reservation import ReservationRepository
 from app.schemas.error import ERREUR_401, ERREUR_403, ERREUR_404, ERREUR_409
@@ -30,12 +30,14 @@ ReservationServiceDependency = Annotated[
 )
 def list_reservations(
     service: ReservationServiceDependency,
-    current_user: CurrentUser,
+    current_user: OptionalCurrentUser,
     item_id: int | None = Query(default=None, ge=1),
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=20, ge=1, le=100),
 ):
-    return service.list(item_id=item_id, skip=skip, limit=limit)
+    return service.list(
+        current_user=current_user, item_id=item_id, skip=skip, limit=limit
+    )
 
 
 @router.post(
@@ -62,7 +64,7 @@ def get_reservation(
     current_user: CurrentUser,
     reservation_id: int = Path(ge=1),
 ):
-    return service.get(reservation_id)
+    return service.get_visible(reservation_id, current_user)
 
 
 @router.patch(

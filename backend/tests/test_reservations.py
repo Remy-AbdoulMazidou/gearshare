@@ -4,6 +4,7 @@ from unittest.mock import Mock
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import event
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -489,7 +490,10 @@ def test_lire_reservation_existante_renvoie_200(
     response = client.get(f"/reservations/{reservation_active['id']}")
 
     assert response.status_code == 200
-    assert response.json() == reservation_active
+    assert response.json() == {
+        **reservation_active,
+        "borrower_display_name": "Bob",
+    }
 
 
 # Validation
@@ -572,6 +576,173 @@ def test_filtre_item_id_ne_garde_que_les_reservations_de_cet_item(
     # Then : seule la réservation du vélo est renvoyée.
     assert response.status_code == 200
     assert [reservation["id"] for reservation in response.json()] == [reservation_active["id"]]
+
+
+def test_ac_05_1_proprietaire_voit_toutes_les_demandes_de_son_objet(
+    client_alice: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+    third_user: User,
+) -> None:
+    statuts = ["en_attente", "active", "refusee", "annulee", "terminee"]
+    for index, statut in enumerate(statuts):
+        reservation = Reservation(
+            item_id=item_velo["id"],
+            borrower_id=bob.id if index % 2 == 0 else third_user.id,
+            date_debut=date(2027, 1 + index * 2, 1),
+            date_fin=date(2027, 1 + index * 2, 5),
+            statut=statut,
+        )
+        db.add(reservation)
+    db.flush()
+
+    requetes: list[str] = []
+
+    def compter_requete(conn, cursor, statement, parameters, context, executemany):
+        requetes.append(statement)
+
+    connection = db.connection()
+    event.listen(connection, "before_cursor_execute", compter_requete)
+    try:
+        response = client_alice.get(
+            "/reservations", params={"item_id": item_velo["id"]}
+        )
+    finally:
+        event.remove(connection, "before_cursor_execute", compter_requete)
+
+    assert response.status_code == 200
+    assert [row["statut"] for row in response.json()] == statuts
+    assert all(row["borrower_id"] is not None for row in response.json())
+    assert all(row["borrower_display_name"] is not None for row in response.json())
+    assert len(requetes) == 1
+
+
+def test_ac_05_2_emprunteur_voit_uniquement_ses_demandes(
+    client_bob: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+    third_user: User,
+) -> None:
+    own = _create_pending_reservation(db, item_velo["id"], bob.id)
+    _create_pending_reservation(
+        db, item_velo["id"], third_user.id,
+        date(2026, 10, 10), date(2026, 10, 15),
+    )
+
+    response = client_bob.get("/reservations", params={"item_id": item_velo["id"]})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()] == [own.id]
+    assert response.json()[0]["borrower_id"] == bob.id
+    assert response.json()[0]["borrower_display_name"] is None
+
+
+def test_ac_05_3_tiers_ne_voit_aucune_demande_privee(
+    client_charlie: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    _create_pending_reservation(db, item_velo["id"], bob.id)
+    active = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 10),
+        date_fin=date(2026, 10, 15),
+        statut="active",
+    )
+    db.add(active)
+    db.flush()
+
+    response = client_charlie.get(
+        "/reservations",
+        params={"item_id": item_velo["id"], "limit": 1},
+    )
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()] == [active.id]
+    assert response.json()[0]["borrower_id"] is None
+
+
+def test_ac_05_4_visiteur_ne_voit_que_les_reservations_actives(
+    raw_client: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+    third_user: User,
+) -> None:
+    active = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut=date(2026, 10, 1),
+        date_fin=date(2026, 10, 5),
+        statut="active",
+    )
+    pending = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=third_user.id,
+        date_debut=date(2026, 10, 10),
+        date_fin=date(2026, 10, 15),
+        statut="en_attente",
+    )
+    db.add_all([active, pending])
+    db.flush()
+
+    response = raw_client.get("/reservations", params={"item_id": item_velo["id"]})
+
+    assert response.status_code == 200
+    assert [row["id"] for row in response.json()] == [active.id]
+    assert response.json()[0]["borrower_id"] is None
+    assert response.json()[0]["borrower_display_name"] is None
+
+
+def test_ac_05_5_proprietaire_recoit_nom_affichage_emprunteur(
+    client_alice: TestClient,
+    reservation_active: dict[str, Any],
+) -> None:
+    response = client_alice.get("/reservations", params={
+        "item_id": reservation_active["item_id"],
+    })
+
+    assert response.status_code == 200
+    assert response.json()[0]["borrower_display_name"] == "Bob"
+
+
+def test_tiers_ne_peut_pas_lire_une_demande_en_attente(
+    client_charlie: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    bob: User,
+) -> None:
+    demande = _create_pending_reservation(db, item_velo["id"], bob.id)
+
+    response = client_charlie.get(f"/reservations/{demande.id}")
+
+    assert response.status_code == 404
+
+
+def test_visiteur_ne_recoit_pas_le_borrower_id_d_une_reservation_active(
+    raw_client: TestClient,
+    reservation_active: dict[str, Any],
+) -> None:
+    response = raw_client.get(
+        "/reservations", params={"item_id": reservation_active["item_id"]}
+    )
+
+    assert response.status_code == 200
+    assert response.json()[0]["borrower_id"] is None
+
+
+def test_liste_reservations_avec_jeton_invalide_renvoie_401(
+    raw_client: TestClient,
+) -> None:
+    response = raw_client.get(
+        "/reservations", headers={"Authorization": "Bearer token-invalide"}
+    )
+
+    assert response.status_code == 401
 
 
 # Ressource absente

@@ -29,7 +29,8 @@ class ReservationRead(BaseModel):
 
     id: int
     item_id: int
-    borrower_id: int
+    borrower_id: int | None
+    borrower_display_name: str | None = None
     date_debut: date
     date_fin: date
     statut: Literal["en_attente", "active", "terminee", "annulee", "refusee"]
