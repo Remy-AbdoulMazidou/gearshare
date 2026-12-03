@@ -68,3 +68,40 @@ Ne lance ni git commit ni git push.
 ```
 
 Copilot a laissé le Literal du schéma de lecture intact, car backend/app/schemas/reservation.py n'était pas dans les fichiers de l'étape 1. Corrigé à la main, sans nouveau prompt.
+
+## Étape 2 du plan, temps 1 : la création produit une demande en attente
+
+Même session que l'étape 1. Étape découpée en deux temps à ma demande : voir ce qui casse avant toute correction, pour que l'agent n'affaiblisse pas des tests pour les faire passer.
+
+```text
+Implémente uniquement l'étape 2 de docs/features/demande-pret/plan.md, en deux temps.
+
+Temps 1 : modifie le code (repository, service, router, schéma) pour que POST /reservations crée une demande en_attente, avec toutes les vérifications de l'étape. Ajoute les 9 tests test_ac_01_1 à test_ac_01_9 de l'étape. Lance ensuite la suite complète et arrête-toi : donne-moi la liste des tests existants qui échouent, avec pour chacun la raison en une ligne. Ne corrige encore aucun test existant.
+
+Règles :
+- L'emprunteur vient uniquement de CurrentUser.
+- Erreur de contrainte : suis la convention de AGENTS.md. reservations_active_no_overlap et reservations_pending_no_overlap ont chacune leur message de conflit.
+- Garde une vérification en Python avant l'insertion, pour les réservations actives comme pour les demandes en attente du même emprunteur. La contrainte en base ne sert que pour les créations simultanées.
+- Ne touche qu'aux fichiers listés dans l'étape 2.
+- Ne lance ni git commit ni git push.
+```
+
+Résultat : 19 échecs et 26 erreurs listés, aucun test existant corrigé. La liste a montré que l'ancienne fixture faisait réserver Alice sur son propre objet, d'où les règles 1 à 3 du temps 2.
+
+## Étape 2 du plan, temps 2 : adaptation des tests existants
+
+```text
+Temps 2 de l'étape 2 : adapte les tests existants qui échouent. Règles :
+
+1. Fixture reservation_active (tests/conftest.py) : crée la réservation directement en base avec statut active, sur item_velo (objet d'Alice), avec Bob comme emprunteur. Elle renvoie un dictionnaire de la même forme que la réponse de l'API.
+2. Ajoute dans tests/conftest.py une fixture client_charlie, connectée en third_user, pour jouer le tiers.
+3. Matrices et tests d'annulation : propriétaire (Alice) 200, emprunteur (Bob) 200, tiers (Charlie) 403, sans jeton 401. L'ancienne fixture faisait réserver Alice sur son propre objet, donc la matrice ne distinguait pas propriétaire et emprunteur.
+4. Matrice de création : Alice sur son propre objet attend maintenant 403 (AC-01.5), Bob 201. test_creer_reservation_renvoie_201_avec_statut_active fait doublon avec test_ac_01_1 : supprime-le et dis-le.
+5. Helpers de test_avis.py : la réservation à clôturer ou à annuler est créée active directement en base, avec Bob comme emprunteur. On ne passe plus par POST /reservations.
+6. Ne change pas l'intention d'un test. Ne modifie une assertion que si elle supposait qu'un POST /reservations donne une réservation active, ou qu'Alice pouvait réserver son propre objet. Pour chaque modification, donne une ligne de justification.
+7. test_course_sur_la_contrainte_exclude_renvoie_409 ne peut plus passer par POST : remplace-le par test_ac_01_8_course_simulee_renvoie_409, une course sur reservations_pending_no_overlap (même emprunteur, vérification Python des demandes en attente neutralisée par monkeypatch, 409 attendu). La course sur reservations_active_no_overlap reviendra à l'étape 3, sur l'acceptation.
+8. Ne modifie aucun fichier de backend/app.
+
+À la fin, donne le nombre de tests avant et après, la liste des tests supprimés ou ajoutés, puis lance la suite complète et la commande de lint d'AGENTS.md.
+Ne lance ni git commit ni git push.
+```

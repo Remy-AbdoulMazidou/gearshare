@@ -614,3 +614,20 @@ Une entrée par session de travail, la plus récente en bas.
 - Fait par Rémy : relecture de upgrade et downgrade. Deux défauts du plan relevés. backend/app/schemas/reservation.py manquait dans les fichiers de l'étape alors que le plan demande d'étendre le Literal : Copilot l'a laissé intact, et la lecture d'une demande en attente aurait donné une 500. La conversion du downgrade demandée dans ma remarque 6 n'avait jamais été reportée dans l'étape. Literal corrigé par moi.
 - Vérifié par Rémy : les tests construisent la base avec create_all depuis le modèle, ils ne prouvent donc rien sur la migration. Migration appliquée, alembic check sans opération. Réservation 10 passée à refusee puis downgrade : elle devient annulee. Upgrade et alembic check de nouveau propres. Le downgrade perd la différence entre refus et annulation, choix assumé.
 - Fait par Rémy : mutation, borrower_id retiré de la contrainte des demandes en attente dans le modèle. test_ac_01_9 échoue car deux emprunteurs ne peuvent plus demander le même créneau. Mutation annulée, 153 tests verts, lint propre.
+
+## 2026-12-03 · Feature demande de prêt : étape 2, adaptation des tests
+
+- Fait par GitHub Copilot (mode Agent) : fixture `reservation_active` créée directement en base
+  comme réservation active de Bob sur l'objet d'Alice ; ajout de `client_charlie` ; matrices
+  d'annulation distinguant propriétaire, emprunteur, tiers et visiteur. Les helpers d'avis
+  créent maintenant une réservation active de Bob avant clôture ou annulation.
+- Fait par GitHub Copilot (mode Agent) : suppression du test de création devenu redondant,
+  remplacement du test de course actif par `test_ac_01_8_course_simulee_renvoie_409` sur la
+  contrainte des demandes en attente. Aucun fichier de `backend/app/` modifié pendant cette
+  adaptation.
+- Vérifié : 77 tests de réservations et d'avis, puis la suite complète avec 163 tests réussis ;
+  commande Ruff d'AGENTS.md réussie. Un avertissement de dépréciation Starlette reste présent.
+- Fait par GitHub Copilot (mode Agent), temps 1 : POST /reservations crée une demande en_attente, has_pending_overlap, traduction de reservations_pending_no_overlap dans le repository, 403 sur son propre objet, tests test_ac_01_1 à test_ac_01_9. Suite lancée sans rien corriger : 19 échecs et 26 erreurs listés.
+- Fait par Rémy : étape découpée en deux temps pour voir ce qui casse avant toute correction. La liste a révélé un trou des anciens tests : la fixture reservation_active faisait réserver Alice sur son propre objet, la matrice d'annulation ne distinguait donc pas propriétaire et emprunteur. Décision : réservation active créée en base avec Bob comme emprunteur, tiers joué par Charlie. Test de course remplacé par un test sur la contrainte des demandes en attente, pour que la traduction en 409 reste protégée. La course sur les réservations actives revient à l'étape 3.
+- Fait par Rémy : review du diff, 4 corrections. Le service vérifiait l'objet indisponible (409) avant le propre objet (403), remis dans l'ordre 404, 403, 409 du reste du projet. test_ac_01_7 utilisait une réservation active d'Alice sur son propre objet, situation interdite par la nouvelle règle, remplacée par Charlie. Vérification de item_id remise dans test_ac_01_1. Paramètre db inutile retiré de test_ac_02_7. Accepté sans correction : test_avis.py recopie le code de la fixture au lieu de la réutiliser.
+- Fait par Rémy : mutation, vérification du propriétaire retirée du service. test_ac_01_5 et le cas client_alice de la matrice de création échouent. Mutation annulée, 163 tests verts, lint propre.

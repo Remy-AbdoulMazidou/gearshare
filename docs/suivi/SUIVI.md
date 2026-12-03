@@ -1,6 +1,6 @@
 # Suivi du projet
 
-Dernière mise à jour : 2026-11-22
+Dernière mise à jour : 2026-12-03
 
 ## En cours
 
@@ -11,11 +11,13 @@ corrigée. Erreurs 401, 403, 404 et 409 documentées dans OpenAPI, 119 tests ver
 Chaque changement passe par une branche et une pull request.
 Séance 6 terminée sur la branche `feature/avis` : `AGENTS.md`, skill `fiche-feature`, agents
 planificateur et relecteur, feature avis (fiche et plan validés, 6 étapes, revue, 150 tests).
+Feature demande de prêt : étapes 1 et 2 terminées. La création produit une demande en attente,
+les tests existants ont été adaptés, et la suite complète (163 tests) ainsi que Ruff passent.
 
 ## Prochaine étape
 
-Fusionner la PR `feature/avis`. Puis les features évaluées du projet, avec le même flow (fiche,
-plan validé, implémentation par étapes, revue, PR), et `docs/retour-experience.md`.
+Continuer la feature demande de prêt avec l'étape 3 (acceptation), puis les étapes suivantes du
+plan validé. Préparer ensuite sa revue et sa PR, ainsi que `docs/retour-experience.md`.
 
 ## Avancement des séances
 
