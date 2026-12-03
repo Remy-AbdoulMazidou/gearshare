@@ -55,3 +55,11 @@ lecture renvoie 404, le message d'erreur affiché loin du bouton cliqué.
 - Le message d'erreur d'une action s'affiche sous le formulaire de demande, loin du bouton cliqué.
 - Le downgrade ne distingue plus une demande refusée d'une demande annulée.
 - Les critères du frontend ne sont vérifiés que par la recette manuelle.
+
+## 6. Revue Copilot sur la PR
+
+Niveau Lite. Aucune remarque, verdict « Needs a closer look » : la migration et la protection
+contre les acceptations simultanées demanderaient une exécution réelle. Déjà fait avant la PR :
+migration appliquée et downgrade testé avec une vraie donnée dans psql, course simulée par un test
+qui tourne sur PostgreSQL avec la vraie contrainte `EXCLUDE`, mutation qui prouve que ce test
+protège le savepoint. CI verte (lint, tests, build).
