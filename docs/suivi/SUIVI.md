@@ -13,12 +13,13 @@ Séance 6 terminée sur la branche `feature/avis` : `AGENTS.md`, skill `fiche-fe
 planificateur et relecteur, feature avis (fiche et plan validés, 6 étapes, revue, 150 tests).
 Feature demande de prêt terminée sur la branche `feature/demande-pret` (PR #5) : demande en
 attente, acceptation, refus, retrait, visibilité selon les droits, interface, 198 tests, revue.
+Feature tableau de bord terminée sur la branche `feature/tableau-de-bord` : statistiques du
+prêteur en une requête d'agrégation, total, état vide, page et lien de navigation, 212 tests, revue.
 
 ## Prochaine étape
 
-Fusionner la PR #5. Puis la feature 03 (tableau de bord statistique) avec le même flow, en
-corrigeant d'abord la convention de nommage des tests dans `AGENTS.md`. Puis
-`docs/retour-experience.md`.
+Fusionner la PR du tableau de bord. Puis écrire `docs/retour-experience.md`, et vérifier le
+lancement en une commande sur un clone propre.
 
 ## Avancement des séances
 
@@ -82,12 +83,16 @@ corrigeant d'abord la convention de nommage des tests dans `AGENTS.md`. Puis
   emprunteur et le même objet. Réservations actives visibles par tous, demandes visibles par
   l'emprunteur et le propriétaire seulement, nom de l'emprunteur réservé au propriétaire, filtre
   dans la requête SQL (`docs/features/demande-pret/`).
+- 2026-12-03 : tableau de bord du prêteur calculé en une requête (LEFT JOIN, comptages
+  conditionnels, GROUP BY objet), revenu en Decimal renvoyé en chaîne JSON, taux arrondi avec
+  ROUND_HALF_UP, identité tirée du jeton sans aucun identifiant de prêteur dans la requête
+  (`docs/features/tableau-de-bord/`).
 
 ## Questions ouvertes
 
 - `PATCH /reservations/{id}` n'accepte que `statut: "annulee"` et appelle toujours `cancel`. À
   revoir si une réservation doit un jour passer en `terminee` par l'API.
 - Réglé le 2026-12-03 par la feature demande de prêt : un tiers ne voit plus qui emprunte quoi.
-- Convention `test_ac_<story>_<critère>` : les features avis et demande de prêt ont les mêmes
-  numéros, un contrôle automatique critère par test se trompe. À corriger avant la feature 03.
+- Réglé le 2026-12-03 : la convention des noms de tests contient le nom de la feature
+  (`test_stats_ac_...`). Les tests des features avis et demande de prêt gardent l'ancien format.
 - Date de rendu : à confirmer (synthèse annoncée par l'enseignant).
