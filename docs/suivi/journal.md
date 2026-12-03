@@ -702,3 +702,9 @@ Une entrée par session de travail, la plus récente en bas.
 - Fait par Rémy : PR #6 (tableau de bord) fusionnée après la revue Copilot en niveau Lite, sans remarque, et la CI verte.
 - Vérifié par Rémy : lancement sur un clone propre dans /tmp (git clone, cp .env.example .env, docker compose up --build). Migrations jouées, inscription, connexion et tableau de bord fonctionnels.
 - Fait par Rémy : docs/retour-experience.md, rédigé avec l'aide de Claude (chat) à partir de ce journal, relu et validé par moi. Il reprend la review de la séance 1 (8 OK sur 8) sans réécrire le fichier.
+
+## 2026-12-03 · Correctif : suppression d'un objet
+
+- Trouvé par Rémy pendant l'audit final, avec l'aide de Claude (chat) : supprimer un objet effaçait en cascade ses réservations et ses avis, vérifié par l'API (204, réservation de Bob disparue).
+- Fait par GitHub Copilot (mode Agent) : 409 si l'objet a des réservations (requête EXISTS, ordre 404, 403, 409), 409 documenté dans OpenAPI, 3 tests. Aucun test existant n'attendait la cascade. 215 tests.
+- Fait par Rémy : relecture sans correction, mutation (vérification retirée, les deux tests du 409 échouent), détail dans docs/correctifs/suppression-objet.md.
