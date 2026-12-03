@@ -162,3 +162,49 @@ Points précis :
 
 À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
 ```
+
+## Étape 6 du plan : qui voit quelles réservations
+
+Nouvelle session, mode Interactive. Deux oublis du plan et une décision ajoutés au prompt après ma lecture du code.
+
+```text
+Implémente uniquement l'étape 6 de docs/features/demande-pret/plan.md (qui voit quelles réservations).
+Lis d'abord AGENTS.md, docs/features/demande-pret/fiche.md (US-05) et l'étape 6 du plan.
+Tu peux toucher aux fichiers de l'étape 6, plus backend/app/api/deps.py (oubli du plan).
+
+Règles :
+1. Règle de visibilité unique, pour la liste comme pour la lecture d'une seule réservation : une réservation est visible si elle est active, ou si l'utilisateur connecté en est l'emprunteur, ou s'il est le propriétaire de l'objet. Un visiteur sans jeton ne voit que les réservations actives.
+2. GET /reservations accepte l'absence de jeton : ajoute dans deps.py une dépendance d'utilisateur facultatif. Sans jeton, on a un visiteur. Un jeton invalide renvoie toujours 401.
+3. GET /reservations/{id} garde le jeton obligatoire. Si la réservation n'est pas visible pour l'utilisateur, la réponse est 404, pour ne pas révéler qu'elle existe (oubli du plan).
+4. borrower_display_name n'est rempli que pour le propriétaire de l'objet. borrower_id est masqué (None) pour qui n'est ni l'emprunteur ni le propriétaire.
+5. Le filtre se fait dans la requête SQL, avant offset et limit, jamais en Python après coup. Pas de N+1 : nombre de requêtes fixe quel que soit le nombre de lignes.
+6. Construis des ReservationRead : pas de setattr sur l'objet SQLAlchemy.
+7. En plus des 5 tests du plan : un tiers qui lit la demande en attente d'un autre par GET /reservations/{id} reçoit 404, et un visiteur reçoit borrower_id à None sur une réservation active.
+8. Si des tests existants cassent, ne change pas leur intention. Donne la liste des tests modifiés avec une ligne de justification chacun.
+
+À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
+
+## Étape 7 du plan : interface
+
+Nouvelle session, mode Interactive.
+
+```text
+Implémente uniquement l'étape 7 de docs/features/demande-pret/plan.md (interface).
+Lis d'abord AGENTS.md, la fiche (US-01 à US-05) et l'étape 7 du plan.
+Ne touche qu'aux fichiers listés dans l'étape 7.
+
+Points précis :
+- Le visiteur doit voir les créneaux actifs (AC-05.4) : dans routers/items.py, les réservations sont chargées même sans jeton, et api_client.list_reservations n'envoie l'en-tête Authorization que si un jeton existe.
+- Libellés de statut : en_attente = « En attente », active = « Acceptée », refusee = « Refusée », annulee = « Annulée », terminee = « Terminée ».
+- Propriétaire : nom de l'emprunteur, boutons Accepter et Refuser sur une demande en attente.
+- Emprunteur : bouton « Retirer ma demande » sur sa demande en attente. Le bouton Annuler reste seulement pour une réservation active.
+- Les boutons sont déduits de item.owner.id et de reservation.borrower_id comparés à current_user. Le frontend ne masque jamais une donnée : il affiche ce que l'API renvoie.
+- Après une demande, le message est « Demande envoyée et en attente de réponse. »
+- Les erreurs de l'API (401, 403, 404, 409, 422) s'affichent en message, avec le mécanisme déjà présent pour les réservations.
+- Pas de |safe dans les templates : le nom de l'emprunteur reste échappé.
+
+À la fin, lance la commande de lint d'AGENTS.md et la suite backend. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
+
+La consigne sur le 401 était une erreur (reprise du plan). Corrigée à la main après la relecture, voir le journal.
