@@ -88,10 +88,14 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 
 | Fonctionnalité ajoutée | État | Livrables |
 |---|---|---|
-| Avis sur les prêts terminés | Fait (séance 6) | Clôture d'un prêt, avis de l'emprunteur, réputation du prêteur, `docs/features/avis/` (fiche, plan, prompts, review) |
-| 03 · Tableau de bord du prêteur | Fait | Statistiques par objet et total en une requête d'agrégation, état vide, page et lien de navigation, 212 tests, 4 mutations, recette navigateur, `docs/features/tableau-de-bord/` (fiche, plan, prompts, review) |
-| 02 · Demande de prêt validée par le propriétaire | Fait (PR #5) | Demande en attente, acceptation, refus, retrait, visibilité selon les droits, 198 tests, 7 mutations, recette navigateur, `docs/features/demande-pret/` (fiche, plan, prompts, review) |
-| 01 · Pas de double réservation | Contrainte en base faite | Vérification dans le service (séance 4) et contrainte `EXCLUDE` en migration Alembic, 104 tests, course testée entre deux sessions `psql`, `docs/features/01-pas-de-double-reservation/` |
+| 01 · Pas de double réservation | Fait | Vérification dans le service (séance 4) et contrainte `EXCLUDE` en migration Alembic, course testée entre deux sessions `psql`, `docs/features/01-pas-de-double-reservation/` |
+| Avis sur les prêts terminés | Fait (séance 6, PR #4) | Clôture d'un prêt, avis de l'emprunteur, réputation du prêteur, `docs/features/avis/` (fiche, plan, prompts, review) |
+| 02 · Demande de prêt validée par le propriétaire | Fait (PR #5) | Demande en attente, acceptation, refus, retrait, visibilité selon les droits, 7 mutations, recette navigateur, `docs/features/demande-pret/` (fiche, plan, prompts, review) |
+| 03 · Tableau de bord du prêteur | Fait (PR #6) | Statistiques par objet et total en une requête d'agrégation, état vide, page et lien de navigation, 4 mutations, recette navigateur, `docs/features/tableau-de-bord/` (fiche, plan, prompts, review) |
+| Correctif · Suppression d'un objet réservé | Fait (PR #8) | 409 au lieu d'effacer en cascade les réservations et les avis, clé étrangère en `RESTRICT`, `docs/correctifs/suppression-objet.md` |
+
+État final : 216 tests, couverture 98 %, lint propre, lancement vérifié sur un clone propre.
+Bilan sur le travail avec les agents : `docs/retour-experience.md`.
 
 Le détail de l'avancement et des décisions est dans `docs/suivi/SUIVI.md`, et l'historique des
 sessions dans `docs/suivi/journal.md`.
@@ -100,13 +104,19 @@ sessions dans `docs/suivi/journal.md`.
 
 - **Agents de code.** Séances 1 et 2 : Claude Code, avec les instructions projet de `CLAUDE.md`
   et les commandes `/reprendre` et `/cloturer` de `.claude/`. À partir de la séance 3 : GitHub
-  Copilot en mode Agent, avec `.github/copilot-instructions.md` qui renvoie aux mêmes conventions.
+  Copilot en mode Agent. Depuis la séance 6, les conventions communes à tous les agents sont dans
+  `AGENTS.md` (`CLAUDE.md` pointe vers lui).
+- **Features.** Chaque fonctionnalité suit le flow de la séance 6 : fiche écrite avec le skill
+  `fiche-feature` puis validée par moi, plan écrit par l'agent planificateur puis validé, une étape
+  et un commit à la fois, revue par l'agent relecteur, PR avec revue Copilot et CI, merge. Ma
+  version de VS Code n'affiche pas les agents personnalisés : je les utilise en mode Plan, avec leur
+  fichier comme consignes.
 - **Prompts** préparés avec Claude (chat), puis donnés à l'agent. Ils sont copiés tels quels dans
   `docs/tp/seance-N/prompts.md` et `docs/features/*/prompts.md`.
 - **Reviews.** En séance 1, review de la ressource `reservations` par moi puis par Copilot, et
   comparaison (`docs/tp/seance-1/REVIEW.md` et `review-copilot.md`). Ensuite, chaque étape écrite
-  par l'agent est relue et testée avant le commit. Mes corrections sont notées dans
-  `docs/suivi/journal.md` (« Fait par Rémy »).
+  par l'agent est relue et testée avant le commit, avec l'aide de Claude (chat) pour relire les
+  diffs. Mes corrections sont notées dans `docs/suivi/journal.md` (« Fait par Rémy »).
 - **De mon côté** : décisions de conception, relecture du code généré, tests manuels avec curl,
   le navigateur et `psql`, tests de mutation, expériences (migrations, failles JWT, course entre
   deux transactions), commits. Pour la séance 3, le SQL a été préparé avec Claude (chat), puis

@@ -84,7 +84,7 @@ def test_stats_ac_01_2_repartition_des_statuts(
     assert ligne.annulees == 1
 
 
-def test_stats_ac_01_3_taux_et_arrondi_des_moitiees_vers_le_haut(
+def test_stats_ac_01_3_taux_et_arrondi_des_moities_vers_le_haut(
     db: Session,
     alice: User,
     bob: User,

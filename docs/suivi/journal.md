@@ -711,3 +711,8 @@ Une entrée par session de travail, la plus récente en bas.
 - Revue Copilot de la PR (Lite) : deux remarques « High » justes sur la course entre la vérification et le DELETE, une remarque « Low » écartée (convention de nommage des tests réservée aux critères d'une fiche).
 - Fait par GitHub Copilot (mode Agent) : clé étrangère reservations.item_id en ON DELETE RESTRICT (migration 3d33d5a80723), traduction de l'erreur en 409 dans un savepoint, test de course. De lui-même, cascade ORM de Item.reservations remplacée par passive_deletes="all", sans quoi SQLAlchemy aurait effacé les réservations avant que la base ne refuse. 216 tests.
 - Fait par Rémy : relecture de la migration avant application, upgrade, downgrade et alembic check vérifiés dans psql. Deux mutations (traduction retirée, cascade ORM remise) : seul le test de course échoue à chaque fois.
+
+## 2026-12-03 · Finitions avant le rendu
+
+- Fait par Rémy, après un audit complet du dépôt avec l'aide de Claude (chat) : suite rejouée sur PostgreSQL 16 (216 tests, couverture 98 %), migrations descendues jusqu'à la base vide puis remontées, parcours complet de bout en bout par le frontend. Le défaut trouvé (suppression d'un objet réservé) a été corrigé par la PR #8.
+- Fait par Rémy : README (tableau des fonctionnalités remis dans l'ordre, méthode de travail à jour, AGENTS.md à la place de copilot-instructions.md supprimé à la séance 6, flow des features, état final), index de docs/, SUIVI réduit à l'état final, modèles du backend, fixtures et convention de nommage précisées dans AGENTS.md, coquille corrigée dans un nom de test (moitiees devient moities).

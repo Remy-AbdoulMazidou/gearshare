@@ -46,7 +46,7 @@ Une étape correspond à un commit cohérent, testable et relisible indépendamm
 - **Tests à écrire** dans `backend/tests/test_stats.py`, au niveau du service :
   - `test_stats_ac_01_1_objet_sans_reservation_a_zero` : un objet sans réservation apparaît avec tous ses compteurs, jours et revenu à zéro.
   - `test_stats_ac_01_2_repartition_des_statuts` : vérifie les comptes reçus, en attente, acceptés (`active` et `terminee`), refusés et annulés.
-  - `test_stats_ac_01_3_taux_et_arrondi_des_moitiees_vers_le_haut` : vérifie le calcul des décisions et qu’un taux de 12,5 % devient 13 %.
+  - `test_stats_ac_01_3_taux_et_arrondi_des_moities_vers_le_haut` : vérifie le calcul des décisions et qu’un taux de 12,5 % devient 13 %.
   - `test_stats_ac_01_4_taux_absent_sans_decision` : les statuts en attente et annulé seuls donnent un taux absent.
   - `test_stats_ac_01_5_jours_et_revenu` : vérifie les dates prévues avec fin exclue, les réservations actives à venir, les seuls statuts retenus et le tarif actuel; compare les montants à des `Decimal`.
   - `test_stats_ac_01_6_total` : vérifie les sommes des compteurs, jours et revenus ainsi que le taux recalculé à partir des décisions totales.
@@ -150,7 +150,7 @@ Une étape correspond à un commit cohérent, testable et relisible indépendamm
 |---|---|---|
 | AC-01.1 | `test_stats_ac_01_1_objet_sans_reservation_a_zero`; `test_stats_ac_01_1_tri_et_departage`; `test_stats_ac_01_1_une_seule_requete_sql`; recette de la ligne et du tri | 1, 3 et 4 |
 | AC-01.2 | `test_stats_ac_01_2_repartition_des_statuts`; recette de l’affichage des répartitions | 1, 3 et 4 |
-| AC-01.3 | `test_stats_ac_01_3_taux_et_arrondi_des_moitiees_vers_le_haut`; recette de l’affichage du pourcentage | 1, 3 et 4 |
+| AC-01.3 | `test_stats_ac_01_3_taux_et_arrondi_des_moities_vers_le_haut`; recette de l’affichage du pourcentage | 1, 3 et 4 |
 | AC-01.4 | `test_stats_ac_01_4_taux_absent_sans_decision`; recette de « pas encore de décision » | 1, 3 et 4 |
 | AC-01.5 | `test_stats_ac_01_5_jours_et_revenu`; `test_stats_ac_01_5_revenu_json_est_une_chaine_decimal`; recette des jours, du libellé et du montant | 1 à 4 |
 | AC-01.6 | `test_stats_ac_01_6_total`; recette du total | 1, 3 et 4 |

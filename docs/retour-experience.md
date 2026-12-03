@@ -93,6 +93,13 @@ L'agent relecteur a été le moins utile. Sur la feature avis, il a remonté deu
 n'a vu aucun des défauts trouvés pendant la relecture étape par étape. Une revue finale sur un gros
 diff voit moins qu'une revue à chaque étape.
 
+La revue Copilot sur GitHub a été plus utile. Sur le correctif de la suppression d'un objet
+(PR #8), elle a vu une vraie course que j'avais laissée passer : entre la vérification des
+réservations et le `DELETE`, une autre requête pouvait créer une réservation, et la cascade l'aurait
+effacée. Même leçon que la contrainte `EXCLUDE` : la base doit avoir le dernier mot. En corrigeant,
+l'agent a aussi trouvé de lui-même que la cascade de SQLAlchemy sur `Item.reservations` aurait
+contourné la contrainte en base.
+
 ### Les mutations
 
 À chaque étape, j'ai cassé une règle à la main pour vérifier qu'un test passe au rouge. Elles ont

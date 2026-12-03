@@ -33,7 +33,7 @@ corriger après coup sur ces étapes.
 | Règle cassée | Tests qui passent au rouge |
 |---|---|
 | JOIN au lieu de LEFT JOIN | `test_stats_ac_01_1_objet_sans_reservation_a_zero` |
-| Arrondi du banquier au lieu de ROUND_HALF_UP | `test_stats_ac_01_3_taux_et_arrondi_des_moitiees_vers_le_haut` |
+| Arrondi du banquier au lieu de ROUND_HALF_UP | `test_stats_ac_01_3_taux_et_arrondi_des_moities_vers_le_haut` |
 | Filtre par propriétaire retiré de la requête | `test_stats_ac_01_9_objets_d_un_autre_preteur_absents`, `test_stats_ac_01_9_parametre_owner_id_ignore` |
 | Route qui utilise owner_id s'il est fourni | `test_stats_ac_01_9_parametre_owner_id_ignore`, seul |
 
