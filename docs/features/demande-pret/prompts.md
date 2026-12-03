@@ -125,3 +125,40 @@ Points précis :
 ```
 
 Deux tests complétés à la main après la relecture, sans nouveau prompt.
+
+## Étape 4 du plan : refuser une demande
+
+Même session que l'étape 3. Les cas oubliés à l'étape 3 sont demandés dès le prompt.
+
+```text
+Implémente uniquement l'étape 4 de docs/features/demande-pret/plan.md (refuser une demande).
+Ne touche qu'aux fichiers listés dans l'étape 4.
+
+Points précis :
+- Même ordre que pour accept : 404, puis 403 (reservation.item.owner_id), puis 409 si le statut n'est pas en_attente.
+- Le passage à refusee réutilise update_status du repository, pas de nouvelle méthode.
+- test_ac_03_4 vérifie deux cas : un tiers et l'emprunteur lui-même reçoivent 403.
+- test_ac_03_5 est paramétré sur active, refusee et annulee.
+- test_ac_03_1 vérifie aussi en base que la demande est refusee et qu'elle existe toujours.
+
+À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
+
+## Étape 5 du plan : retirer une demande
+
+Même session.
+
+```text
+Implémente uniquement l'étape 5 de docs/features/demande-pret/plan.md (retirer une demande).
+Ne touche qu'aux fichiers listés dans l'étape 5.
+
+Points précis :
+- Ordre : 404, puis 403 si l'utilisateur n'est pas l'emprunteur (reservation.borrower_id), puis 409 si le statut n'est pas en_attente.
+- Le passage à annulee réutilise update_status. La demande n'est jamais supprimée.
+- test_ac_04_4 vérifie deux cas : un tiers et le propriétaire de l'objet reçoivent 403.
+- test_ac_04_5 est paramétré sur active, refusee et annulee.
+- test_ac_04_1 vérifie en base, avec db.refresh, que la demande existe toujours au statut annulee.
+- Ajoute test_annuler_une_demande_en_attente_renvoie_409 : POST /annuler sur une demande en_attente renvoie 409, car l'annulation ne concerne que les réservations actives et le retrait est l'action dédiée aux demandes.
+
+À la fin, lance la suite complète et la commande de lint d'AGENTS.md. Ne modifie pas les fichiers de docs/. Ne lance ni git commit ni git push.
+```
