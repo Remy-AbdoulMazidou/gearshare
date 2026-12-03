@@ -663,3 +663,7 @@ Une entrée par session de travail, la plus récente en bas.
 - Fait par GitHub Copilot (mode Plan), en suivant .github/agents/relecteur.agent.md : revue de feature/demande-pret dans une conversation neuve, 3 défauts remontés.
 - Fait par Rémy : décisions sur la revue dans docs/features/demande-pret/review.md (mis en forme avec l'aide de Claude). Downgrade avec perte et absence de tests du frontend écartés (choix de ma relecture du plan). Ligne README hors périmètre acceptée mais gardée. Le relecteur n'a vu aucun des défauts trouvés pendant ma revue étape par étape.
 - Fait par Rémy : PR #5 ouverte. CI verte. Revue Copilot en niveau Lite sans remarque, verdict « Needs a closer look » sur la migration et la course, déjà vérifiées en conditions réelles (réponse dans la PR et dans review.md). SUIVI et README mis à jour avant la fusion.
+
+## 2026-12-03 · Feature tableau de bord : préparation
+
+- Fait par Rémy : convention de nommage des tests corrigée dans AGENTS.md et dans le skill fiche-feature, avec le nom de la feature dans le nom du test. Raison : à la fin de la feature demande de prêt, le contrôle critère par test comptait des tests de la feature avis, numérotés pareil.

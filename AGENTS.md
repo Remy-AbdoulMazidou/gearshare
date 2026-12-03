@@ -35,7 +35,7 @@ Tout se fait en français.
 - La validation des entrées vit dans Pydantic.
 - PATCH utilise model_dump(exclude_unset=True).
 - Codes HTTP : 201, 204, 401, 403, 404, 409, 422. Aucun 500 volontaire.
-- Noms de tests : test_ac_<story>_<critère>_... .
+- Noms de tests : test_<feature>_ac_<story>_<critère>_... (ex. test_stats_ac_01_1_...). Le nom de la feature évite que deux features aient les mêmes noms de tests. Les tests des features avis et demande de prêt gardent l'ancien format test_ac_<story>_<critère>.
 - Une migration autogenerate est toujours relue.
 - Tests sur la base gearshare_test. Fixtures alice, bob, client_alice et client_bob dans
   backend/tests/conftest.py. Au moins un test par critère d'acceptation.
