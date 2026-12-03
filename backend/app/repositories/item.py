@@ -1,7 +1,12 @@
-from sqlalchemy import select
+from sqlalchemy import exists, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
+from app.core.exceptions import ConflitMetier
 from app.models.item import Item
+from app.models.reservation import Reservation
+
+RESERVATION_ITEM_FOREIGN_KEY = "reservations_item_id_fkey"
 
 
 class ItemRepository:
@@ -33,6 +38,19 @@ class ItemRepository:
         self.db.refresh(item)
         return item
 
+    def has_reservations(self, item_id: int) -> bool:
+        stmt = select(exists().where(Reservation.item_id == item_id))
+        return bool(self.db.scalar(stmt))
+
     def delete(self, item: Item) -> None:
-        self.db.delete(item)
-        self.db.flush()
+        try:
+            with self.db.begin_nested():
+                self.db.delete(item)
+                self.db.flush()
+        except IntegrityError as exc:
+            if exc.orig.diag.constraint_name == RESERVATION_ITEM_FOREIGN_KEY:
+                raise ConflitMetier(
+                    f"L'objet {item.id} a des réservations : "
+                    "rendez-le indisponible plutôt que de le supprimer."
+                ) from exc
+            raise

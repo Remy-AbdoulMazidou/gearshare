@@ -141,6 +141,73 @@ def test_service_refuse_la_suppression_de_l_item_d_un_autre(
     assert item.titre == item_velo["titre"]
 
 
+def test_supprimer_item_avec_reservation_active_renvoie_409_et_conserve_la_reservation(
+    client_alice: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
+) -> None:
+    response = client_alice.delete(f"/items/{item_velo['id']}")
+
+    assert response.status_code == 409
+    assert response.json()["detail"] == (
+        f"L'objet {item_velo['id']} a des réservations : "
+        "rendez-le indisponible plutôt que de le supprimer."
+    )
+    assert db.get(Reservation, reservation_active["id"]) is not None
+
+
+def test_supprimer_item_avec_reservation_terminee_et_avis_renvoie_409_et_conserve_les_deux(
+    client_alice: TestClient,
+    db: Session,
+    bob: User,
+    item_velo: dict[str, Any],
+) -> None:
+    reservation = Reservation(
+        item_id=item_velo["id"],
+        borrower_id=bob.id,
+        date_debut="2026-10-01",
+        date_fin="2026-10-05",
+        statut="terminee",
+    )
+    db.add(reservation)
+    db.flush()
+    avis = Avis(reservation_id=reservation.id, note=1)
+    db.add(avis)
+    db.flush()
+
+    response = client_alice.delete(f"/items/{item_velo['id']}")
+
+    assert response.status_code == 409
+    assert db.get(Reservation, reservation.id) is not None
+    assert db.get(Avis, avis.id) is not None
+
+
+def test_tiers_recoit_403_avant_conflit_de_reservation(
+    client_bob: TestClient,
+    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
+) -> None:
+    response = client_bob.delete(f"/items/{item_velo['id']}")
+
+    assert response.status_code == 403
+
+
+def test_suppression_concurrente_renvoie_409(
+    client_alice: TestClient,
+    db: Session,
+    item_velo: dict[str, Any],
+    reservation_active: dict[str, Any],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(ItemRepository, "has_reservations", lambda self, item_id: False)
+
+    response = client_alice.delete(f"/items/{item_velo['id']}")
+
+    assert response.status_code == 409
+    assert db.get(Reservation, reservation_active["id"]) is not None
+
+
 # Validation
 
 

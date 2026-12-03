@@ -1,6 +1,6 @@
 from decimal import ROUND_HALF_UP, Decimal
 
-from app.core.exceptions import AccesRefuse, RessourceIntrouvable
+from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
 from app.models.item import Item
 from app.models.user import User
 from app.repositories.avis import AvisRepository
@@ -82,4 +82,9 @@ class ItemService:
         item = self.get(item_id)
         if item.owner_id != current_user.id:
             raise AccesRefuse(f"Accès refusé pour l'item {item_id}")
+        if self.repository.has_reservations(item_id):
+            raise ConflitMetier(
+                f"L'objet {item_id} a des réservations : "
+                "rendez-le indisponible plutôt que de le supprimer."
+            )
         self.repository.delete(item)
