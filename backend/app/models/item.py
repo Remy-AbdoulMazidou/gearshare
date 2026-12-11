@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     ForeignKey,
+    Index,
     Numeric,
     String,
     Text,
@@ -47,3 +48,15 @@ class Item(Base):
     reservations: Mapped[list["Reservation"]] = relationship(
         back_populates="item", passive_deletes="all"
     )
+
+
+# Index trigramme de la recherche, aussi écrit à la main dans la migration
+# 363a6499aed3. La fonction gearshare_normaliser doit exister avant create_all.
+Index(
+    "items_recherche_trgm_idx",
+    func.gearshare_normaliser(
+        Item.titre + " " + func.coalesce(Item.description, "")
+    ).label("recherche"),
+    postgresql_using="gin",
+    postgresql_ops={"recherche": "gin_trgm_ops"},
+)

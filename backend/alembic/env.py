@@ -14,6 +14,15 @@ if config.config_file_name is not None:
 config.set_main_option("sqlalchemy.url", settings.database_url)
 target_metadata = Base.metadata
 
+# PostgreSQL stocke l'expression de cet index avec des parenthèses que SQLAlchemy
+# n'écrit pas : la comparaison d'autogenerate y verrait une différence qui n'en
+# est pas une. L'index est vérifié par EXPLAIN sur la base migrée.
+INDEX_EXCLUS_DE_LA_COMPARAISON = {"items_recherche_trgm_idx"}
+
+
+def include_object(object, name, type_, reflected, compare_to):
+    return not (type_ == "index" and name in INDEX_EXCLUS_DE_LA_COMPARAISON)
+
 
 def run_migrations_offline() -> None:
     """Run migrations in 'offline' mode."""
@@ -23,6 +32,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -41,6 +51,7 @@ def run_migrations_online() -> None:
         context.configure(
             connection=connection,
             target_metadata=target_metadata,
+            include_object=include_object,
         )
 
         with context.begin_transaction():

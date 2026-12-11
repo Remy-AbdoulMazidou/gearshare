@@ -80,3 +80,16 @@ J'ai mis à jour mes décisions de la section 7 (ordre de GET /items, index dans
 4. Puis mets à jour prompts.md, journal.md et SUIVI.md pour la phase plan. Le journal dit que le plan a été rédigé par Claude Code, et que les quatre arbitrages (index, tests de tri, base de mesure, mesures) sont les miens.
 Laisse le plan au statut brouillon, je le validerai moi-même. Ne lance aucune commande git.
 ```
+
+Plan validé par moi.
+
+## Étape 1
+
+```text
+Étape 1 du plan validé docs/features/recherche/plan.md, et seulement l'étape 1. Suis-la exactement : migration écrite à la main, index dans le modèle Item, extensions et fonction dans conftest.py avant create_all. Lance ensuite toutes les vérifications prévues par l'étape (upgrade, downgrade, upgrade, alembic check, lint et toute la suite de tests) et montre-moi leurs sorties. Si alembic check signale une différence sur l'expression de l'index, arrête-toi et demande-moi. Ne modifie aucune migration déjà appliquée. Mets à jour journal.md avec une ligne « Vérifié » qui reprend les résultats réels, et prompts.md avec ce prompt. Ne passe pas à l'étape 2 et ne lance aucune commande git.
+```
+
+alembic check a signalé une différence sur l'expression de l'index. Claude Code s'est arrêté et m'a demandé. Mes choix :
+
+- D'abord un seul essai d'alignement de l'expression du modèle sur la forme stockée par PostgreSQL, puis retour vers moi en cas d'échec.
+- Après l'échec de l'essai : exclusion ciblée de ce seul index dans backend/alembic/env.py (include_object).
