@@ -1,12 +1,17 @@
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.core.exceptions import ConflitMetier
-from app.models.item import Item
+from app.models.item import TEXTE_RECHERCHE, Item
 from app.models.reservation import Reservation
 
 RESERVATION_ITEM_FOREIGN_KEY = "reservations_item_id_fkey"
+
+
+def _echapper_like(texte: str) -> str:
+    """Fait chercher \\, % et _ tels quels dans un LIKE ... ESCAPE '\\'."""
+    return texte.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class ItemRepository:
@@ -26,7 +31,10 @@ class ItemRepository:
     ) -> list[Item]:
         stmt = select(Item).options(selectinload(Item.owner))
         if q is not None:
-            stmt = stmt.where(Item.titre.ilike(f"%{q}%"))
+            motif = f"%{_echapper_like(q)}%"
+            stmt = stmt.where(
+                TEXTE_RECHERCHE.like(func.gearshare_normaliser(motif), escape="\\")
+            )
         if disponible is not None:
             stmt = stmt.where(Item.disponible.is_(disponible))
         stmt = stmt.order_by(Item.id).offset(skip).limit(limit)

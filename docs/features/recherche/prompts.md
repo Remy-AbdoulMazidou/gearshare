@@ -93,3 +93,9 @@ alembic check a signalé une différence sur l'expression de l'index. Claude Cod
 
 - D'abord un seul essai d'alignement de l'expression du modèle sur la forme stockée par PostgreSQL, puis retour vers moi en cas d'échec.
 - Après l'échec de l'essai : exclusion ciblée de ce seul index dans backend/alembic/env.py (include_object).
+
+## Étape 2
+
+```text
+Étape 2 du plan, et seulement l'étape 2. Définis l'expression de recherche une seule fois en Python, dans models/item.py, et utilise-la à la fois dans l'Index et dans le repository, pour que la requête et l'index ne puissent pas diverger. Le test EXPLAIN porte sur la requête réellement émise par le repository, avec SET LOCAL enable_seqscan = off. Écris d'abord les tests des critères concernés, vérifie qu'ils échouent, puis le code. Lance le lint et toute la suite, et montre-moi les sorties. Mets à jour journal.md avec une ligne « Vérifié » et prompts.md. Les commandes git en lecture seule (status, diff, log) sont autorisées. Aucune autre commande git. Ne passe pas à l'étape 3.
+```

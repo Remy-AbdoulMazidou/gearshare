@@ -50,13 +50,17 @@ class Item(Base):
     )
 
 
+# Texte cherché par la recherche, défini une seule fois : l'index et la requête
+# du repository utilisent cette même expression, sinon l'index serait ignoré.
+TEXTE_RECHERCHE = func.gearshare_normaliser(
+    Item.titre + " " + func.coalesce(Item.description, "")
+)
+
 # Index trigramme de la recherche, aussi écrit à la main dans la migration
 # 363a6499aed3. La fonction gearshare_normaliser doit exister avant create_all.
 Index(
     "items_recherche_trgm_idx",
-    func.gearshare_normaliser(
-        Item.titre + " " + func.coalesce(Item.description, "")
-    ).label("recherche"),
+    TEXTE_RECHERCHE.label("recherche"),
     postgresql_using="gin",
     postgresql_ops={"recherche": "gin_trgm_ops"},
 )
