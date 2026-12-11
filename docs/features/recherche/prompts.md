@@ -44,3 +44,39 @@ Validation et traces :
 ```text
 J'ai corrigé la raison de la dernière ligne de la section 7 (test EXPLAIN qui vérifie l'usage de l'index) et passé la fiche au statut validée. Mets à jour la 6.2 pour qu'elle reprenne cette protection. Puis mets à jour les traces comme le demande AGENTS.md : prompts.md, journal.md et SUIVI.md pour la phase fiche de la feature recherche. Le journal dit clairement que la fiche a été rédigée avec Claude Code à partir de mes réponses de cadrage, et que les décisions de la section 7 sont les miennes. Ne lance aucune commande git. Dis-moi ensuite quels fichiers tu as modifiés.
 ```
+
+Correction après ma relecture des « À savoir expliquer » :
+
+```text
+Ton point 1 est inexact : le test EXPLAIN dans la base de test vérifie que la requête et conftest.py utilisent la même expression, pas que conftest.py et la migration sont identiques. C'est l'EXPLAIN refait sur la base migrée lors des mesures qui couvre la migration. Vérifie que la 6.2 et le journal le disent ainsi, corrige-les sinon, sans rien toucher d'autre. Ne lance aucune commande git.
+```
+
+## Plan d'implémentation
+
+Même conversation, Claude Code (Opus 5.5), avec les consignes de .github/agents/planificateur.agent.md.
+
+```text
+Phase plan de la feature recherche. Lis la fiche validée docs/features/recherche/fiche.md, AGENTS.md et les consignes de l'agent planificateur du dépôt, et suis-les comme pour les features précédentes. Prends le plan d'une feature précédente dans docs/features/ comme modèle de forme.
+
+Écris docs/features/recherche/plan.md : des étapes courtes, chacune livrable et vérifiable seule, avec les fichiers touchés, les tests à écrire (nommés test_recherche_ac_<story>_<critère>_... pour les critères de la fiche) et la commande qui vérifie l'étape. Ordre attendu : migration et base de test d'abord, puis repository et service, puis API, puis frontend, puis la mesure sur 200 000 objets.
+
+N'écris aucun code. Si une décision manque dans la fiche, pose-moi la question au lieu de la trancher. Ne lance aucune commande git.
+```
+
+Claude Code a posé quatre questions avant d'écrire le plan. Mes arbitrages :
+
+- Index : déclaré dans le modèle Item et écrit à la main dans la migration, comme la contrainte EXCLUDE de Reservation. conftest.py ne crée que les extensions et la fonction, avant create_all. Je mets moi-même à jour ma décision de la section 7. Si alembic check signale une fausse différence sur l'expression de l'index, l'agent s'arrête et me demande.
+- Tests de tri : les deux tests existants qui supposent l'ordre croissant gardent leur nom, et leurs attentes passent à l'ordre décroissant.
+- Base de mesure : gearshare_mesure dans le conteneur db existant, migrations appliquées par le service migrate, remplissage par un script SQL versionné avec generate_series, comme au TP de la séance 3. Le script crée d'abord quelques utilisateurs propriétaires, puis des titres et descriptions variés avec des accents. Il place un terme rare dans une poignée d'objets seulement, et un terme fréquent dans presque tous, pour que les deux cas de la métrique aient un sens.
+- Mesures : lancées par moi, résultats notés dans docs/features/recherche/MESURES.md.
+
+Itération après ma relecture du plan :
+
+```text
+J'ai mis à jour mes décisions de la section 7 (ordre de GET /items, index dans le modèle). Fais maintenant ces changements, sans toucher à la section 7 ni à la section 9 :
+1. Fiche, 6.2 : ajoute que le tri par id décroissant change l'ordre de GET /items et oblige à adapter deux tests existants.
+2. Plan, étape 7 : chaque requête est lancée plusieurs fois et on note la médiane, si le protocole de tp-db/MESURES.md ne le prévoit pas déjà.
+3. Plan, étape 8 : ajoute la mise à jour du README (tableau des features), de backend/README.md si l'API y est décrite, et de docs/README.md pour les nouveaux fichiers.
+4. Puis mets à jour prompts.md, journal.md et SUIVI.md pour la phase plan. Le journal dit que le plan a été rédigé par Claude Code, et que les quatre arbitrages (index, tests de tri, base de mesure, mesures) sont les miens.
+Laisse le plan au statut brouillon, je le validerai moi-même. Ne lance aucune commande git.
+```

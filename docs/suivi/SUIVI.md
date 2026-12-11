@@ -11,11 +11,13 @@ par une branche et une pull request. 216 tests, couverture 98 %, lancement véri
 propre, retour d'expérience écrit.
 
 Feature supplémentaire en cours : recherche et filtres des objets
-(`docs/features/recherche/`, branche `feature/recherche`). Fiche validée le 2026-12-11.
+(`docs/features/recherche/`, branche `feature/recherche`). Fiche et plan (8 étapes) validés le
+2026-12-11.
 
 ## Prochaine étape
 
-Feature recherche : rédiger le plan d'implémentation à partir de la fiche validée.
+Feature recherche : implémenter l'étape 1 du plan (extensions, fonction, index dans le modèle et
+la migration, base de test).
 
 Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
 savoir expliquer chaque choix des trois features.
@@ -93,6 +95,12 @@ savoir expliquer chaque choix des trois features.
   `X-Total-Count` (requête COUNT séparée), et le numéro de page est validé par le frontend.
   Extensions et index créés aussi dans `conftest.py`, avec un test EXPLAIN qui vérifie l'usage de
   l'index (`docs/features/recherche/`).
+- 2026-12-11 : plan de la feature recherche. L'index est déclaré dans le modèle `Item` et écrit
+  à la main dans la migration, comme la contrainte `EXCLUDE` : `conftest.py` ne crée que les
+  extensions et la fonction. Le tri par id décroissant change l'ordre de `GET /items`, et les
+  deux tests existants qui supposaient l'ordre croissant sont adaptés. Mesures sur une base
+  séparée `gearshare_mesure`, remplie par un script SQL versionné (`db/mesure/`), lancées par Rémy
+  avec la médiane de 5 exécutions.
 
 ## Questions ouvertes
 
