@@ -1,6 +1,6 @@
 # Suivi du projet
 
-Dernière mise à jour : 2026-12-03
+Dernière mise à jour : 2026-12-11
 
 ## État du projet
 
@@ -10,7 +10,12 @@ avis, demande de prêt, tableau de bord) et un correctif (suppression d'un objet
 par une branche et une pull request. 216 tests, couverture 98 %, lancement vérifié sur un clone
 propre, retour d'expérience écrit.
 
+Feature supplémentaire en cours : recherche et filtres des objets
+(`docs/features/recherche/`, branche `feature/recherche`). Fiche validée le 2026-12-11.
+
 ## Prochaine étape
+
+Feature recherche : rédiger le plan d'implémentation à partir de la fiche validée.
 
 Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
 savoir expliquer chaque choix des trois features.
@@ -81,6 +86,13 @@ savoir expliquer chaque choix des trois features.
   conditionnels, GROUP BY objet), revenu en Decimal renvoyé en chaîne JSON, taux arrondi avec
   ROUND_HALF_UP, identité tirée du jeton sans aucun identifiant de prêteur dans la requête
   (`docs/features/tableau-de-bord/`).
+- 2026-12-11 : fiche de la feature recherche validée. Recherche dans le titre et la description
+  sans tenir compte des accents ni de la casse (unaccent, un index GIN trigramme d'expression),
+  % et _ cherchés tels quels, filtres disponibilité et tarif maximum inclusif, tri par id
+  décroissant. `GET /items` garde sa liste, `skip` et `limit`. Le total passe dans l'en-tête
+  `X-Total-Count` (requête COUNT séparée), et le numéro de page est validé par le frontend.
+  Extensions et index créés aussi dans `conftest.py`, avec un test EXPLAIN qui vérifie l'usage de
+  l'index (`docs/features/recherche/`).
 
 ## Questions ouvertes
 
