@@ -115,3 +115,17 @@ Interdit : git push, git commit, git reset, git checkout, git stash, rm -rf, doc
 
 Fais l'étape 4 du plan, et seulement l'étape 4. Écris d'abord les tests prévus, vérifie qu'ils échouent pour la bonne raison, puis le code. Les messages d'erreur sont en français. Le test existant test_lister_items_avec_parametres_invalides_renvoie_422 doit passer sans modification. Lance ensuite le lint, toute la suite et alembic check, et montre-moi les sorties. Si tu fais des mutations, garde une copie du fichier avant, puis vérifie avec git diff qu'il ne reste rien. Mets à jour journal.md avec une ligne « Vérifié » qui reprend les résultats réels, et prompts.md avec ce prompt. Ne passe pas à l'étape 5.
 ```
+
+Décision après l'étape 4 :
+
+```text
+Laisse skip et limit avec les messages de Pydantic : le frontend les calcule lui-même, un utilisateur ne peut pas les voir, et la fiche ne vise que q, tarif_max et la page. Note-le en une ligne dans l'entrée étape 4 du journal. Ne touche à rien d'autre.
+```
+
+## Étape 5
+
+```text
+Étape 5 du plan, et seulement l'étape 5. Un cas limite que le plan oublie : avec un total de 0, le nombre de pages vaut 1 et pas 0, pour ne jamais afficher « page 1 sur 0 ». Le lien « Revenir à la première page » n'apparaît que si la page demandée dépasse la dernière.
+
+Ne redémarre pas les conteneurs. Si un redémarrage est nécessaire, arrête-toi et demande-moi. Quand le code est prêt, vérifie avec curl sur le frontend ces cas, et montre-moi pour chacun le code HTTP et le passage utile du HTML : page sans critère, q=velo, q=ve (message 3 caractères et saisie conservée), tarif_max=abc, page=0, page=abc, page=999, et une recherche sans résultat. Vérifie aussi qu'un q contenant <script> est affiché échappé. Lance le lint et toute la suite backend. Mets à jour journal.md avec une ligne « Vérifié » et prompts.md avec ce prompt. Ne passe pas à l'étape 6.
+```

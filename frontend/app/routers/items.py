@@ -1,3 +1,7 @@
+from math import ceil
+from typing import Any
+from urllib.parse import urlencode
+
 from fastapi import APIRouter, Form, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
@@ -17,10 +21,89 @@ def new_item_page(request: Request) -> HTMLResponse:
     )
 
 
+TAILLE_PAGE = 20
+MESSAGE_PAGE_INVALIDE = "Le numéro de page doit être un entier supérieur ou égal à 1."
+
+
+def _lire_page(page: str | None) -> int | None:
+    """Numéro de page demandé, 1 s'il est absent, None s'il est invalide."""
+    if page is None or page == "":
+        return 1
+    try:
+        numero = int(page)
+    except ValueError:
+        return None
+    return numero if numero >= 1 else None
+
+
+def _url_page(saisie: dict[str, Any], numero: int) -> str:
+    """URL de la page Objets avec les mêmes critères et un autre numéro de page."""
+    params: dict[str, Any] = {}
+    if saisie["q"]:
+        params["q"] = saisie["q"]
+    if saisie["disponible"]:
+        params["disponible"] = "true"
+    if saisie["tarif_max"]:
+        params["tarif_max"] = saisie["tarif_max"]
+    params["page"] = numero
+    return f"/items?{urlencode(params)}"
+
+
 @router.get("/items", response_class=HTMLResponse)
-def list_items_page(request: Request) -> HTMLResponse:
-    items = api_client.list_items()
-    return templates.TemplateResponse(request, "items/list.html", {"items": items})
+def list_items_page(
+    request: Request,
+    q: str | None = None,
+    disponible: str | None = None,
+    tarif_max: str | None = None,
+    page: str | None = None,
+) -> HTMLResponse:
+    # Paramètres en chaînes : sinon FastAPI refuserait lui-même tarif_max=abc ou
+    # page=abc, avec son propre message et avant celui prévu par la fiche.
+    saisie = {
+        "q": q or "",
+        "disponible": disponible == "true",
+        "tarif_max": tarif_max or "",
+    }
+    contexte: dict[str, Any] = {"saisie": saisie, "messages": [], "items": []}
+
+    numero = _lire_page(page)
+    if numero is None:
+        contexte["messages"] = [MESSAGE_PAGE_INVALIDE]
+        return templates.TemplateResponse(
+            request, "items/list.html", contexte, status_code=422
+        )
+
+    try:
+        items, total = api_client.list_items(
+            q=saisie["q"],
+            disponible=saisie["disponible"],
+            tarif_max=saisie["tarif_max"],
+            skip=(numero - 1) * TAILLE_PAGE,
+            limit=TAILLE_PAGE,
+        )
+    except ApiError as exc:
+        if exc.status_code != 422:
+            raise
+        contexte["messages"] = exc.messages()
+        return templates.TemplateResponse(
+            request, "items/list.html", contexte, status_code=422
+        )
+
+    # Avec un total nul, une page quand même : jamais « page 1 sur 0 ».
+    nombre_pages = max(1, ceil(total / TAILLE_PAGE))
+    contexte.update(
+        items=items,
+        total=total,
+        page=numero,
+        nombre_pages=nombre_pages,
+        critere_saisi=bool(saisie["q"].strip() or saisie["disponible"] or saisie["tarif_max"]),
+        url_precedente=(
+            _url_page(saisie, numero - 1) if 1 < numero <= nombre_pages else None
+        ),
+        url_suivante=_url_page(saisie, numero + 1) if numero < nombre_pages else None,
+        url_premiere=_url_page(saisie, 1) if numero > nombre_pages else None,
+    )
+    return templates.TemplateResponse(request, "items/list.html", contexte)
 
 
 @router.post("/items")
