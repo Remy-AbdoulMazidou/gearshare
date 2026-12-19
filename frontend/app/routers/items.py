@@ -32,10 +32,11 @@ def _lire_page(page: str | None) -> int | None:
     """Numéro de page demandé, 1 s'il est absent, None s'il est invalide."""
     if page is None or page == "":
         return 1
-    try:
-        numero = int(page)
-    except ValueError:
+    # Chiffres ASCII seulement : int() accepterait aussi 2_0, +2 ou des chiffres
+    # pleine chasse.
+    if not (page.isascii() and page.isdigit()):
         return None
+    numero = int(page)
     return numero if numero >= 1 else None
 
 

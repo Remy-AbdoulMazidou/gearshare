@@ -125,3 +125,44 @@ def test_recherche_ac_03_5_skip_au_dela_renvoie_liste_vide_et_total(
     assert response.status_code == 200
     assert response.json() == []
     assert response.headers["X-Total-Count"] == "45"
+
+
+def test_recherche_caractere_nul_dans_q_refuse_en_422(raw_client: TestClient) -> None:
+    erreur = _erreur(raw_client.get("/items", params={"q": "abc\x00def"}))
+
+    assert erreur["loc"][-1] == "q"
+    assert "caractère nul" in erreur["msg"]
+
+
+def test_recherche_tarif_maximum_au_dela_de_la_colonne_accepte(
+    db: Session, alice: User, raw_client: TestClient
+) -> None:
+    _ajouter(db, alice, "Vélo de ville")
+
+    response = raw_client.get("/items", params={"tarif_max": "1000000"})
+
+    assert response.status_code == 200
+    assert [item["titre"] for item in response.json()] == ["Vélo de ville"]
+
+
+def test_recherche_tarif_maximum_a_trois_decimales_reste_inclusif_au_centime_pres(
+    db: Session, alice: User, raw_client: TestClient
+) -> None:
+    _ajouter(db, alice, "Vélo de ville")
+
+    response = raw_client.get("/items", params={"tarif_max": "4.995"})
+
+    assert response.status_code == 200
+    assert response.json() == []
+    assert response.headers["X-Total-Count"] == "0"
+
+
+def test_recherche_tarif_maximum_demesure_ne_provoque_pas_de_500(
+    db: Session, alice: User, raw_client: TestClient
+) -> None:
+    _ajouter(db, alice, "Vélo de ville")
+
+    response = raw_client.get("/items", params={"tarif_max": "1e200000"})
+
+    assert response.status_code == 200
+    assert [item["titre"] for item in response.json()] == ["Vélo de ville"]

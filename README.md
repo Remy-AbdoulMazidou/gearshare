@@ -96,7 +96,7 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 | Correctif · Suppression d'un objet réservé | Fait (PR #8) | 409 au lieu d'effacer en cascade les réservations et les avis, clé étrangère en `RESTRICT`, `docs/correctifs/suppression-objet.md` |
 | 04 · Recherche et filtres des objets | Implémentée, recette faite | Recherche sans accents ni casse avec un index trigramme, filtres disponibilité et tarif maximum, total dans `X-Total-Count`, pagination dans le frontend, base de mesure `db/mesure/`, `docs/features/recherche/` (fiche, plan, prompts, `MESURES.md`) |
 
-État final : 249 tests, couverture 98 %, lint propre, lancement vérifié sur un clone propre.
+État final : 253 tests, couverture 98 %, lint propre, lancement vérifié sur un clone propre.
 Bilan sur le travail avec les agents : `docs/retour-experience.md`.
 
 Le détail de l'avancement et des décisions est dans `docs/suivi/SUIVI.md`, et l'historique des

@@ -100,6 +100,9 @@ Décisions techniques :
   - `backend/app/models/item.py`
   - `backend/tests/conftest.py`
   - `backend/tests/test_recherche.py` (nouveau)
+  - `backend/alembic/env.py`, ajouté pendant l'étape sur décision de Rémy : `alembic check`
+    signalait une fausse différence sur l'expression de l'index (parenthèses ajoutées par
+    PostgreSQL). Un `include_object` exclut ce seul index de la comparaison (voir le journal).
 - **Changements** :
   - Migration `upgrade` : `CREATE EXTENSION IF NOT EXISTS unaccent`, puis `pg_trgm`,
     `CREATE OR REPLACE FUNCTION gearshare_normaliser(text)`, et
@@ -436,6 +439,10 @@ Tests hors critères : `test_recherche_normalisation_retire_accents_et_casse`,
 - La migration est réversible. `downgrade` supprime l'index, la fonction, puis les extensions
   `pg_trgm` et `unaccent`. Aucune donnée n'est modifiée, ni à la montée ni à la descente : seul
   l'index est construit à partir des lignes existantes.
+- Le `downgrade` supprime `unaccent` et `pg_trgm` même si ces extensions existaient avant la
+  migration, puisque l'`upgrade` les crée par `IF NOT EXISTS` sans noter si elles étaient déjà
+  là. Dans GearShare, aucune autre partie du schéma ne s'en sert. La migration, déjà appliquée,
+  n'est pas modifiée.
 - Après un `downgrade`, `alembic check` signalera l'index du modèle comme manquant. C'est attendu
   tant que le code de la feature est présent.
 - Pour annuler la feature après livraison, revenir sur le code (modèle, repository, service,

@@ -13,13 +13,13 @@ propre, retour d'expérience écrit.
 Feature supplémentaire en cours : recherche et filtres des objets
 (`docs/features/recherche/`, branche `feature/recherche`). Fiche et plan (8 étapes) validés le
 2026-12-11. Implémentation terminée le 2026-12-19 (étapes 1 à 6, mesures de l'étape 7 par Rémy,
-contrôles de l'étape 8), avec deux correctifs (`skip` borné, virgule dans le tarif maximum).
-249 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
+contrôles de l'étape 8), avec deux correctifs (`skip` borné, virgule dans le tarif maximum), puis les correctifs de la
+revue le 2026-12-20. 253 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
 faite par Rémy, conforme.
 
 ## Prochaine étape
 
-Feature recherche : revue, pull request et CI.
+Feature recherche : pull request et CI (revue faite, correctifs appliqués le 2026-12-20).
 
 Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
 savoir expliquer chaque choix des trois features.
@@ -117,6 +117,11 @@ savoir expliquer chaque choix des trois features.
 - 2026-12-19 : mesures sur 200 000 objets (`docs/features/recherche/MESURES.md`). Terme rare :
   page et total environ 2 400 et 2 900 fois plus rapides avec l'index. Terme fréquent : aucun
   gain, la page passe par la clé primaire et le total reste vers 88 ms.
+- 2026-12-20 : correctifs de la revue de la feature recherche. `q` contenant un caractère NUL :
+  422 avec un message en français au lieu d'une 500. `tarif_max` ramené à `TARIF_JOUR_MAX`
+  (999999.99, maximum de `Numeric(8, 2)`), `tarif_max=1e200000` donne 200 au lieu d'une 500.
+  Numéro de page du frontend limité aux chiffres ASCII (2_0, +2 et chiffres pleine chasse
+  refusés). Plan complété (downgrade des extensions, `backend/alembic/env.py`).
 
 ## Questions ouvertes
 

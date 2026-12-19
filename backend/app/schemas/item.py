@@ -7,6 +7,9 @@ SKIP_MAX = 2**63 - 1
 RECHERCHE_LONGUEUR_MIN = 3
 RECHERCHE_LONGUEUR_MAX = 100
 MESSAGE_TARIF_MAX = "Le tarif maximum doit être un nombre strictement positif."
+MESSAGE_RECHERCHE_CARACTERE_NUL = "La recherche ne doit pas contenir de caractère nul."
+# Plus grand tarif que peut contenir la colonne tarif_jour, Numeric(8, 2).
+TARIF_JOUR_MAX = Decimal("999999.99")
 
 
 class OwnerRead(BaseModel):
@@ -68,6 +71,9 @@ class ItemsQuery(BaseModel):
         valeur = valeur.strip()
         if not valeur:
             return None
+        # PostgreSQL refuse le caractère NUL dans un texte.
+        if "\x00" in valeur:
+            raise ValueError(MESSAGE_RECHERCHE_CARACTERE_NUL)
         if len(valeur) < RECHERCHE_LONGUEUR_MIN:
             raise ValueError(
                 f"La recherche doit contenir au moins {RECHERCHE_LONGUEUR_MIN} caractères."
@@ -89,4 +95,6 @@ class ItemsQuery(BaseModel):
             raise ValueError(MESSAGE_TARIF_MAX) from None
         if not tarif.is_finite() or tarif <= 0:
             raise ValueError(MESSAGE_TARIF_MAX)
-        return tarif
+        # Au-delà, tous les objets passent le filtre ; un très grand nombre ferait
+        # en plus déborder le numeric de PostgreSQL.
+        return min(tarif, TARIF_JOUR_MAX)

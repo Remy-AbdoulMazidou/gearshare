@@ -166,3 +166,26 @@ Mesures lancées par moi dans psql le 19/12, MESURES.md mis en forme avec l'aide
 ```text
 Étape 8 du plan, sans la recette manuelle, que je fais moi-même. Mets à jour README.md et docs/README.md comme le prévoit le plan, avec le nombre de tests réellement obtenu. Ajoute dans journal.md une entrée « étape 7 » : mesures lancées par moi dans psql le 19/12, MESURES.md mis en forme avec l'aide de Claude (chat), et résume les résultats (theodolite environ 2 400 et 2 900 fois plus rapide, etat sans gain avec la limite connue sur le total). Lance les vérifications globales du plan (suite complète, ruff 0.17.3 sur backend et frontend, alembic check), sans redémarrer les conteneurs, et montre-moi les sorties. Contrôle que chaque critère de la fiche a un test ou une étape de recette. Mets à jour SUIVI.md (feature recherche : implémentation terminée, recette en cours) et prompts.md. Commandes git en lecture seule seulement.
 ```
+
+## Revue par le relecteur (conversation neuve, après /clear)
+
+```text
+Tu es le relecteur de GearShare. Suis exactement les consignes de .github/agents/relecteur.agent.md pour la branche feature/recherche (dossier docs/features/recherche/). Tu ne modifies, ne crées et ne supprimes aucun fichier. La seule commande autorisée en plus de la lecture et de git diff main...HEAD est docker compose run --rm backend pytest -q. Rends chaque défaut au format demandé, puis ce que tu as vérifié pour chaque ligne de la checklist sans défaut.
+```
+
+## Correctifs de revue
+
+Défauts trouvés par le relecteur (Claude Code, conversation neuve). Défaut 2 vérifié à moitié faux par moi avec l'aide de Claude (chat), défaut 3 refusé faute de tests frontend dans le dépôt.
+
+```text
+Correctifs de la revue de feature/recherche. Lis AGENTS.md, le plan et la fin du journal pour le contexte.
+Interdit : git push, git commit, git reset, git checkout, git stash, rm -rf, docker compose down. Git en lecture seule autorisé.
+
+Écris d'abord les tests, vérifie qu'ils échouent, puis corrige :
+1. q contenant un caractère NUL (\x00) : 422 sur q avec un message en français, au lieu de la 500 actuelle.
+2. tarif_max : d'abord deux tests qui doivent déjà passer (tarif_max=1000000 donne 200, tarif_max=4.995 n'inclut pas un objet à 5 €), puis un test tarif_max=1e200000 qui doit donner 200 et pas 500. Corrige en ramenant dans le validateur tout tarif supérieur à 999999.99 (maximum de la colonne Numeric(8, 2), dans une constante nommée) à cette valeur, sans nouveau message.
+3. Frontend : la page n'est acceptée que si elle ne contient que des chiffres ASCII (isascii et isdigit), pour refuser 2_0, +2 et les chiffres pleine chasse. Vérifie avec curl page=2_0 et page=2.
+4. Plan, section 5 : note que le downgrade supprime unaccent et pg_trgm même s'ils existaient avant la migration, sans modifier la migration. Note aussi, dans les fichiers de l'étape 1, l'ajout de backend/alembic/env.py décidé pendant l'étape.
+
+Lance le lint et toute la suite, montre-moi les sorties. Ajoute une entrée « Correctifs de revue » dans journal.md : défauts trouvés par le relecteur (Claude Code, conversation neuve), défaut 2 vérifié à moitié faux par Rémy avec l'aide de Claude (chat), défaut 3 refusé par Rémy faute de tests frontend dans le dépôt, la recette couvrant AC-03.4 et AC-03.6. Mets à jour prompts.md avec le prompt du relecteur et celui-ci.
+```
