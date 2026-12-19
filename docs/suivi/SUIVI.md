@@ -1,6 +1,6 @@
 # Suivi du projet
 
-Dernière mise à jour : 2026-12-11
+Dernière mise à jour : 2026-12-20
 
 ## État du projet
 
@@ -12,12 +12,14 @@ propre, retour d'expérience écrit.
 
 Feature supplémentaire en cours : recherche et filtres des objets
 (`docs/features/recherche/`, branche `feature/recherche`). Fiche et plan (8 étapes) validés le
-2026-12-11.
+2026-12-11. Implémentation terminée le 2026-12-19 (étapes 1 à 6, mesures de l'étape 7 par Rémy,
+contrôles de l'étape 8), avec deux correctifs (`skip` borné, virgule dans le tarif maximum).
+249 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
+faite par Rémy, conforme.
 
 ## Prochaine étape
 
-Feature recherche : implémenter l'étape 1 du plan (extensions, fonction, index dans le modèle et
-la migration, base de test).
+Feature recherche : revue, pull request et CI.
 
 Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
 savoir expliquer chaque choix des trois features.
@@ -101,6 +103,20 @@ savoir expliquer chaque choix des trois features.
   deux tests existants qui supposaient l'ordre croissant sont adaptés. Mesures sur une base
   séparée `gearshare_mesure`, remplie par un script SQL versionné (`db/mesure/`), lancées par Rémy
   avec la médiane de 5 exécutions.
+- 2026-12-11 : `alembic check` signalait une fausse différence sur l'expression de l'index
+  (parenthèses ajoutées par PostgreSQL). L'index `items_recherche_trgm_idx`, et lui seul, est
+  exclu de la comparaison par un `include_object` dans `backend/alembic/env.py`.
+- 2026-12-19 : `skip` et `limit` gardent les messages de Pydantic, en anglais : le frontend les
+  calcule, l'utilisateur ne les voit pas. Les messages de `q`, de `tarif_max` et de la page sont
+  en français.
+- 2026-12-19 : `skip` borné à `SKIP_MAX = 2**63 - 1` (OFFSET bigint de PostgreSQL), 422 au-delà
+  au lieu d'une 500. Le frontend plafonne le `skip` calculé à la même valeur. Défaut antérieur à
+  la feature, trouvé par Claude Code à l'étape 5.
+- 2026-12-19 : le frontend accepte la virgule décimale dans le tarif maximum (remplacée par un
+  point avant l'appel à l'API, saisie réaffichée telle quelle).
+- 2026-12-19 : mesures sur 200 000 objets (`docs/features/recherche/MESURES.md`). Terme rare :
+  page et total environ 2 400 et 2 900 fois plus rapides avec l'index. Terme fréquent : aucun
+  gain, la page passe par la clé primaire et le total reste vers 88 ms.
 
 ## Questions ouvertes
 
@@ -111,4 +127,8 @@ savoir expliquer chaque choix des trois features.
   (`test_stats_ac_...`). Les tests des features avis et demande de prêt gardent l'ancien format.
 - Réglé le 2026-12-03 (PR #8) : supprimer un objet effaçait en cascade ses réservations et ses
   avis. Refus en 409, clé étrangère en `RESTRICT` (`docs/correctifs/suppression-objet.md`).
+- Limite connue de la feature recherche : sur un terme présent presque partout, le total
+  (`COUNT(*)`) relit presque toute la table, environ 90 ms pour 200 000 objets. Invisible à
+  l'échelle de GearShare. Sur un catalogue bien plus grand, il faudrait un total approximatif ou
+  plafonné.
 - Date de rendu : à confirmer (synthèse annoncée par l'enseignant).

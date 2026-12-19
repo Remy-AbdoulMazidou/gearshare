@@ -156,3 +156,13 @@ D'abord, dans l'entrée « Correctif : virgule dans le tarif maximum » de journ
 
 Ensuite, étape 6 du plan, et seulement l'étape 6. Pour les commandes de vérification, prends l'utilisateur et le mot de passe réels dans .env, sans jamais afficher le mot de passe. Les requêtes de requetes.sql sont copiées du SQL réellement émis par le repository, paramètres remplacés par des valeurs littérales. Le fichier ne contient aucun résultat de mesure : c'est moi qui lance les mesures à l'étape 7. Ne touche ni à tp-db/, ni aux bases gearshare et gearshare_test. Montre-moi le nombre d'objets, le nombre d'objets contenant « théodolite », et la part d'objets contenant « bon état ». Mets à jour journal.md avec une ligne « Vérifié » et prompts.md. Ne passe pas à l'étape 7.
 ```
+
+## Étape 7
+
+Mesures lancées par moi dans psql le 19/12, MESURES.md mis en forme avec l'aide de Claude (chat). Pas de prompt à l'agent pour cette étape.
+
+## Étape 8
+
+```text
+Étape 8 du plan, sans la recette manuelle, que je fais moi-même. Mets à jour README.md et docs/README.md comme le prévoit le plan, avec le nombre de tests réellement obtenu. Ajoute dans journal.md une entrée « étape 7 » : mesures lancées par moi dans psql le 19/12, MESURES.md mis en forme avec l'aide de Claude (chat), et résume les résultats (theodolite environ 2 400 et 2 900 fois plus rapide, etat sans gain avec la limite connue sur le total). Lance les vérifications globales du plan (suite complète, ruff 0.17.3 sur backend et frontend, alembic check), sans redémarrer les conteneurs, et montre-moi les sorties. Contrôle que chaque critère de la fiche a un test ou une étape de recette. Mets à jour SUIVI.md (feature recherche : implémentation terminée, recette en cours) et prompts.md. Commandes git en lecture seule seulement.
+```
