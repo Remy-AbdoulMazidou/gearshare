@@ -99,3 +99,9 @@ alembic check a signalé une différence sur l'expression de l'index. Claude Cod
 ```text
 Étape 2 du plan, et seulement l'étape 2. Définis l'expression de recherche une seule fois en Python, dans models/item.py, et utilise-la à la fois dans l'Index et dans le repository, pour que la requête et l'index ne puissent pas diverger. Le test EXPLAIN porte sur la requête réellement émise par le repository, avec SET LOCAL enable_seqscan = off. Écris d'abord les tests des critères concernés, vérifie qu'ils échouent, puis le code. Lance le lint et toute la suite, et montre-moi les sorties. Mets à jour journal.md avec une ligne « Vérifié » et prompts.md. Les commandes git en lecture seule (status, diff, log) sont autorisées. Aucune autre commande git. Ne passe pas à l'étape 3.
 ```
+
+## Étape 3
+
+```text
+Étape 3 du plan, et seulement l'étape 3. Construis les conditions de filtre (texte, disponibilité, tarif maximum) à un seul endroit, et utilise-les à la fois pour la requête de la page et pour le COUNT(*), pour que le total ne puisse pas diverger de la liste. Le COUNT(*) ne porte ni tri, ni skip, ni limit, ni selectinload. Adapte les attentes des deux tests de tri existants à l'ordre décroissant, sans changer leur nom ni leur intention. Ajoute un test qui vérifie que le total reste correct quand skip dépasse le dernier résultat (AC-03.5). Écris d'abord les tests, vérifie qu'ils échouent, puis le code. Lance le lint et toute la suite, et montre-moi les sorties. Mets à jour journal.md avec une ligne « Vérifié » et prompts.md. Si tu fais des mutations, garde une copie du fichier avant, et vérifie avec git diff qu'il ne reste rien après. Commandes git en lecture seule seulement. Ne passe pas à l'étape 4.
+```

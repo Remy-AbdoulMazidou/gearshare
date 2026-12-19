@@ -381,7 +381,8 @@ def test_lister_avec_skip_et_limit_renvoie_la_bonne_tranche(
 
     response = client.get("/items", params={"skip": 40, "limit": 20})
 
-    assert [item["id"] for item in response.json()] == list(range(41, 51))
+    # Plus récents d'abord : la troisième tranche contient les 10 plus anciens.
+    assert [item["id"] for item in response.json()] == list(range(10, 0, -1))
 
 
 def test_lister_sans_limit_renvoie_20_items_au_plus(
@@ -392,7 +393,8 @@ def test_lister_sans_limit_renvoie_20_items_au_plus(
 
     response = client.get("/items")
 
-    assert [item["id"] for item in response.json()] == list(range(1, 21))
+    # Plus récents d'abord : les 20 derniers ajoutés, du 30 au 11.
+    assert [item["id"] for item in response.json()] == list(range(30, 10, -1))
 
 
 def _ajouter_avis_termine(

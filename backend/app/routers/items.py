@@ -27,9 +27,10 @@ def list_items(
     q: str | None = None,
     disponible: bool | None = None,
 ):
-    return service.list(
+    page = service.list(
         skip=skip, limit=limit, q=q, disponible=disponible
     )
+    return page.items
 
 
 @router.post(

@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
@@ -12,16 +14,54 @@ def _service(db: Session) -> ItemService:
 
 
 def _ajouter(
-    db: Session, alice: User, titre: str, description: str | None = None
+    db: Session,
+    alice: User,
+    titre: str,
+    description: str | None = None,
+    *,
+    tarif_jour: str = "5",
+    disponible: bool = True,
 ) -> Item:
-    item = Item(owner_id=alice.id, titre=titre, description=description, tarif_jour=5)
+    item = Item(
+        owner_id=alice.id,
+        titre=titre,
+        description=description,
+        tarif_jour=Decimal(tarif_jour),
+        disponible=disponible,
+    )
     db.add(item)
     db.flush()
     return item
 
 
 def _titres(db: Session, q: str) -> list[str]:
-    return sorted(item.titre for item in _service(db).list(q=q))
+    return sorted(item.titre for item in _service(db).list(q=q).items)
+
+
+def _requetes_emises(db: Session, **criteres) -> list[tuple[str, object]]:
+    """Requêtes SQL réellement émises par ItemService.list, avec leurs paramètres."""
+    requetes: list[tuple[str, object]] = []
+
+    def capturer(conn, cursor, statement, parameters, context, executemany):
+        requetes.append((statement, parameters))
+
+    connection = db.connection()
+    event.listen(connection, "before_cursor_execute", capturer)
+    try:
+        _service(db).list(**criteres)
+    finally:
+        event.remove(connection, "before_cursor_execute", capturer)
+    return requetes
+
+
+def _plan(db: Session, statement: str, parameters: object) -> str:
+    # Sur une petite table, le planificateur préférerait le Seq Scan même avec
+    # un index utilisable.
+    connection = db.connection()
+    connection.exec_driver_sql("SET LOCAL enable_seqscan = off")
+    return "\n".join(
+        ligne for (ligne,) in connection.exec_driver_sql(f"EXPLAIN {statement}", parameters)
+    )
 
 
 def test_recherche_normalisation_retire_accents_et_casse(db: Session) -> None:
@@ -109,29 +149,112 @@ def test_recherche_objet_sans_description_trouve_par_son_titre(
 
 
 def test_recherche_requete_utilise_l_index_trigramme(db: Session, alice: User) -> None:
-    # Given : la requête réellement émise par le repository pour une recherche.
+    # Given : la requête de la page réellement émise par le repository.
     _ajouter(db, alice, "Vélo de ville")
-    requetes: list[tuple[str, object]] = []
-
-    def capturer(conn, cursor, statement, parameters, context, executemany):
-        requetes.append((statement, parameters))
-
-    connection = db.connection()
-    event.listen(connection, "before_cursor_execute", capturer)
-    try:
-        _service(db).list(q="velo")
-    finally:
-        event.remove(connection, "before_cursor_execute", capturer)
-    statement, parameters = requetes[0]
-
-    # When : on demande son plan. Sur une petite table, le planificateur
-    # préférerait le Seq Scan même avec un index utilisable.
-    connection.exec_driver_sql("SET LOCAL enable_seqscan = off")
-    plan = "\n".join(
-        ligne for (ligne,) in connection.exec_driver_sql(f"EXPLAIN {statement}", parameters)
+    statement, parameters = next(
+        (statement, parameters)
+        for statement, parameters in _requetes_emises(db, q="velo")
+        if "LIMIT" in statement
     )
+
+    # When : on demande son plan.
+    plan = _plan(db, statement, parameters)
 
     # Then : le plan passe par l'index trigramme. Ce test prouve que la requête et
     # l'index de la base de test utilisent la même expression, pas que la base de
     # test et la migration sont identiques.
     assert "items_recherche_trgm_idx" in plan
+
+
+def test_recherche_comptage_utilise_l_index_trigramme(db: Session, alice: User) -> None:
+    # Given : la requête de total réellement émise par le repository.
+    _ajouter(db, alice, "Vélo de ville")
+    statement, parameters = next(
+        (statement, parameters)
+        for statement, parameters in _requetes_emises(db, q="velo")
+        if "count(*)" in statement
+    )
+
+    # When / Then : elle passe aussi par l'index trigramme.
+    assert "items_recherche_trgm_idx" in _plan(db, statement, parameters)
+
+
+def test_recherche_ac_02_1_seulement_les_disponibles(db: Session, alice: User) -> None:
+    _ajouter(db, alice, "Vélo de ville", disponible=True)
+    _ajouter(db, alice, "Tente 2 places", disponible=False)
+
+    page = _service(db).list(disponible=True)
+
+    assert [item.titre for item in page.items] == ["Vélo de ville"]
+    assert page.total == 1
+
+
+def test_recherche_ac_02_2_tarif_maximum_inclusif(db: Session, alice: User) -> None:
+    _ajouter(db, alice, "Objet à 3 €", tarif_jour="3")
+    _ajouter(db, alice, "Objet à 5 €", tarif_jour="5")
+    _ajouter(db, alice, "Objet à 8 €", tarif_jour="8")
+
+    page = _service(db).list(tarif_max=Decimal("5"))
+
+    assert sorted(item.titre for item in page.items) == ["Objet à 3 €", "Objet à 5 €"]
+    assert page.total == 2
+
+
+def test_recherche_ac_02_3_texte_et_filtres_combines(db: Session, alice: User) -> None:
+    _ajouter(db, alice, "Vélo de ville", tarif_jour="5", disponible=True)
+    _ajouter(db, alice, "Vélo de course", tarif_jour="5", disponible=False)
+    _ajouter(db, alice, "Vélo électrique", tarif_jour="15", disponible=True)
+    _ajouter(db, alice, "Tente 2 places", tarif_jour="5", disponible=True)
+
+    page = _service(db).list(q="velo", disponible=True, tarif_max=Decimal("10"))
+
+    assert [item.titre for item in page.items] == ["Vélo de ville"]
+    assert page.total == 1
+
+
+def _ajouter_objets(db: Session, alice: User, nombre: int) -> list[int]:
+    objets = [Item(owner_id=alice.id, titre=f"Objet {i}", tarif_jour=5) for i in range(nombre)]
+    db.add_all(objets)
+    db.flush()
+    return [objet.id for objet in objets]
+
+
+def test_recherche_ac_03_1_total_independant_de_la_page(db: Session, alice: User) -> None:
+    _ajouter_objets(db, alice, 45)
+
+    page = _service(db).list(skip=0, limit=20)
+
+    assert len(page.items) == 20
+    assert page.total == 45
+
+
+def test_recherche_ac_03_2_plus_recents_d_abord(db: Session, alice: User) -> None:
+    ids = _ajouter_objets(db, alice, 5)
+
+    page = _service(db).list()
+
+    assert [item.id for item in page.items] == sorted(ids, reverse=True)
+
+
+def test_recherche_ac_03_3_trois_pages_sans_doublon_ni_oubli(
+    db: Session, alice: User
+) -> None:
+    ids = _ajouter_objets(db, alice, 45)
+
+    vus = [
+        item.id
+        for skip in (0, 20, 40)
+        for item in _service(db).list(skip=skip, limit=20).items
+    ]
+
+    assert len(vus) == 45
+    assert sorted(vus) == sorted(ids)
+
+
+def test_recherche_ac_03_5_page_au_dela_de_la_derniere(db: Session, alice: User) -> None:
+    _ajouter_objets(db, alice, 45)
+
+    page = _service(db).list(skip=180, limit=20)
+
+    assert page.items == []
+    assert page.total == 45
