@@ -129,3 +129,14 @@ Laisse skip et limit avec les messages de Pydantic : le frontend les calcule lui
 
 Ne redémarre pas les conteneurs. Si un redémarrage est nécessaire, arrête-toi et demande-moi. Quand le code est prêt, vérifie avec curl sur le frontend ces cas, et montre-moi pour chacun le code HTTP et le passage utile du HTML : page sans critère, q=velo, q=ve (message 3 caractères et saisie conservée), tarif_max=abc, page=0, page=abc, page=999, et une recherche sans résultat. Vérifie aussi qu'un q contenant <script> est affiché échappé. Lance le lint et toute la suite backend. Mets à jour journal.md avec une ligne « Vérifié » et prompts.md avec ce prompt. Ne passe pas à l'étape 6.
 ```
+
+## Correctif : skip au-delà de la limite de PostgreSQL
+
+Défaut trouvé par Claude Code pendant la vérification de l'étape 5, antérieur à la feature. Correction séparée de l'étape 5, sur ma décision.
+
+```text
+Corrige le défaut du 500 avant l'étape 6, comme un correctif séparé de l'étape 5.
+Backend : borne skip dans ItemsQuery à la limite de PostgreSQL, 2**63 - 1, dans une constante nommée. Ajoute un test qui montre qu'au-delà l'API répond 422 et non 500.
+Frontend : si le skip calculé dépasse cette limite, appelle l'API avec la limite. La page s'affiche alors comme une page au-delà de la dernière (liste vide, total, lien de retour), sans nouveau message. La constante du frontend porte un commentaire qui renvoie à celle du backend.
+Vérifie avec curl page=99999999999999999999 sur le frontend et skip=99999999999999999999 sur l'API. Lance le lint et toute la suite. Dans journal.md, une entrée à part qui dit que le défaut existait avant la feature, a été trouvé par Claude Code à l'étape 5, et que la correction est ma décision. Mets à jour prompts.md. Ne passe pas à l'étape 6.
+```

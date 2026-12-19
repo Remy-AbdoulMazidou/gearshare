@@ -280,6 +280,21 @@ def test_lister_items_avec_parametres_invalides_renvoie_422(
     assert response.json()["detail"][0]["loc"][-1] == champ_en_erreur
 
 
+def test_lister_items_avec_skip_au_dela_de_la_limite_postgresql_renvoie_422(
+    client: TestClient,
+) -> None:
+    # OFFSET est un bigint dans PostgreSQL : au-delà de 2**63 - 1, la base
+    # refusait la requête et l'API répondait 500.
+    au_dela = client.get("/items", params={"skip": 2**63})
+    a_la_limite = client.get("/items", params={"skip": 2**63 - 1})
+
+    assert au_dela.status_code == 422
+    assert au_dela.json()["detail"][0]["loc"][-1] == "skip"
+    assert a_la_limite.status_code == 200
+    assert a_la_limite.json() == []
+    assert a_la_limite.headers["X-Total-Count"] == "0"
+
+
 def test_lire_item_avec_id_nul_renvoie_422(client: TestClient) -> None:
     response = client.get("/items/0")
 

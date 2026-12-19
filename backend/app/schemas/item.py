@@ -2,6 +2,8 @@ from decimal import Decimal, InvalidOperation
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+# OFFSET est un bigint dans PostgreSQL : au-delà, la base refuse la requête.
+SKIP_MAX = 2**63 - 1
 RECHERCHE_LONGUEUR_MIN = 3
 RECHERCHE_LONGUEUR_MAX = 100
 MESSAGE_TARIF_MAX = "Le tarif maximum doit être un nombre strictement positif."
@@ -52,7 +54,7 @@ class ItemDetail(ItemRead):
 class ItemsQuery(BaseModel):
     """Paramètres de requête de GET /items. Les paramètres inconnus sont ignorés."""
 
-    skip: int = Field(default=0, ge=0)
+    skip: int = Field(default=0, ge=0, le=SKIP_MAX)
     limit: int = Field(default=20, ge=1, le=100)
     q: str | None = None
     disponible: bool | None = None

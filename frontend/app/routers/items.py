@@ -22,6 +22,9 @@ def new_item_page(request: Request) -> HTMLResponse:
 
 
 TAILLE_PAGE = 20
+# Même valeur que SKIP_MAX dans backend/app/schemas/item.py (OFFSET bigint de
+# PostgreSQL). Au-delà, l'API refuserait skip.
+SKIP_MAX = 2**63 - 1
 MESSAGE_PAGE_INVALIDE = "Le numéro de page doit être un entier supérieur ou égal à 1."
 
 
@@ -78,7 +81,9 @@ def list_items_page(
             q=saisie["q"],
             disponible=saisie["disponible"],
             tarif_max=saisie["tarif_max"],
-            skip=(numero - 1) * TAILLE_PAGE,
+            # Une page aussi lointaine est de toute façon au-delà de la dernière :
+            # elle s'affiche comme telle, sans message.
+            skip=min((numero - 1) * TAILLE_PAGE, SKIP_MAX),
             limit=TAILLE_PAGE,
         )
     except ApiError as exc:
