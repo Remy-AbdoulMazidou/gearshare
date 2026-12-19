@@ -140,3 +140,11 @@ Backend : borne skip dans ItemsQuery à la limite de PostgreSQL, 2**63 - 1, dans
 Frontend : si le skip calculé dépasse cette limite, appelle l'API avec la limite. La page s'affiche alors comme une page au-delà de la dernière (liste vide, total, lien de retour), sans nouveau message. La constante du frontend porte un commentaire qui renvoie à celle du backend.
 Vérifie avec curl page=99999999999999999999 sur le frontend et skip=99999999999999999999 sur l'API. Lance le lint et toute la suite. Dans journal.md, une entrée à part qui dit que le défaut existait avant la feature, a été trouvé par Claude Code à l'étape 5, et que la correction est ma décision. Mets à jour prompts.md. Ne passe pas à l'étape 6.
 ```
+
+## Correctif : virgule dans le tarif maximum
+
+Défaut trouvé par moi à la relecture de l'étape 5. Correction séparée de l'étape 6.
+
+```text
+Petit correctif avant l'étape 6, séparé d'elle. Sur un clavier français, le champ tarif propose la virgule : « 7,5 » est aujourd'hui refusé alors que c'est un nombre en français. Dans le frontend seulement, remplace la virgule par un point avant d'envoyer tarif_max à l'API, et réaffiche la saisie telle que l'utilisateur l'a tapée. Vérifie avec curl : tarif_max=7,5 filtre bien comme 7.5, tarif_max=abc reste refusé avec le message de la fiche, et les liens de pagination gardent la saisie. Lance le lint. Ajoute une entrée « Correctif : virgule dans le tarif maximum » dans journal.md : défaut trouvé à la relecture de l'étape 5, correction décidée par moi. Mets à jour prompts.md. Ne passe pas à l'étape 6.
+```

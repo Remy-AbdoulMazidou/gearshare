@@ -80,7 +80,9 @@ def list_items_page(
         items, total = api_client.list_items(
             q=saisie["q"],
             disponible=saisie["disponible"],
-            tarif_max=saisie["tarif_max"],
+            # Virgule décimale française : l'API attend un point. La saisie, elle,
+            # est réaffichée et gardée dans les liens telle qu'elle a été tapée.
+            tarif_max=saisie["tarif_max"].replace(",", "."),
             # Une page aussi lointaine est de toute façon au-delà de la dernière :
             # elle s'affiche comme telle, sans message.
             skip=min((numero - 1) * TAILLE_PAGE, SKIP_MAX),
