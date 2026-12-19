@@ -148,3 +148,11 @@ Défaut trouvé par moi à la relecture de l'étape 5. Correction séparée de l
 ```text
 Petit correctif avant l'étape 6, séparé d'elle. Sur un clavier français, le champ tarif propose la virgule : « 7,5 » est aujourd'hui refusé alors que c'est un nombre en français. Dans le frontend seulement, remplace la virgule par un point avant d'envoyer tarif_max à l'API, et réaffiche la saisie telle que l'utilisateur l'a tapée. Vérifie avec curl : tarif_max=7,5 filtre bien comme 7.5, tarif_max=abc reste refusé avec le message de la fiche, et les liens de pagination gardent la saisie. Lance le lint. Ajoute une entrée « Correctif : virgule dans le tarif maximum » dans journal.md : défaut trouvé à la relecture de l'étape 5, correction décidée par moi. Mets à jour prompts.md. Ne passe pas à l'étape 6.
 ```
+
+## Étape 6
+
+```text
+D'abord, dans l'entrée « Correctif : virgule dans le tarif maximum » de journal.md, remplace « trouvé par Rémy » par « trouvé par Rémy à la relecture de l'étape 5, faite avec l'aide de Claude (chat) ».
+
+Ensuite, étape 6 du plan, et seulement l'étape 6. Pour les commandes de vérification, prends l'utilisateur et le mot de passe réels dans .env, sans jamais afficher le mot de passe. Les requêtes de requetes.sql sont copiées du SQL réellement émis par le repository, paramètres remplacés par des valeurs littérales. Le fichier ne contient aucun résultat de mesure : c'est moi qui lance les mesures à l'étape 7. Ne touche ni à tp-db/, ni aux bases gearshare et gearshare_test. Montre-moi le nombre d'objets, le nombre d'objets contenant « théodolite », et la part d'objets contenant « bon état ». Mets à jour journal.md avec une ligne « Vérifié » et prompts.md. Ne passe pas à l'étape 7.
+```
