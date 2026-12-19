@@ -94,7 +94,7 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 | 02 · Demande de prêt validée par le propriétaire | Fait (PR #5) | Demande en attente, acceptation, refus, retrait, visibilité selon les droits, 7 mutations, recette navigateur, `docs/features/demande-pret/` (fiche, plan, prompts, review) |
 | 03 · Tableau de bord du prêteur | Fait (PR #6) | Statistiques par objet et total en une requête d'agrégation, état vide, page et lien de navigation, 4 mutations, recette navigateur, `docs/features/tableau-de-bord/` (fiche, plan, prompts, review) |
 | Correctif · Suppression d'un objet réservé | Fait (PR #8) | 409 au lieu d'effacer en cascade les réservations et les avis, clé étrangère en `RESTRICT`, `docs/correctifs/suppression-objet.md` |
-| 04 · Recherche et filtres des objets | Implémentée, recette faite | Recherche sans accents ni casse avec un index trigramme, filtres disponibilité et tarif maximum, total dans `X-Total-Count`, pagination dans le frontend, base de mesure `db/mesure/`, `docs/features/recherche/` (fiche, plan, prompts, `MESURES.md`, review) |
+| 04 · Recherche et filtres des objets | Fait (PR #11) | Recherche sans accents ni casse avec un index trigramme, filtres disponibilité et tarif maximum, total dans `X-Total-Count`, pagination dans le frontend, base de mesure `db/mesure/`, `docs/features/recherche/` (fiche, plan, prompts, `MESURES.md`, review) |
 
 État final : 255 tests, couverture 98 %, lint propre, lancement vérifié sur un clone propre.
 Bilan sur le travail avec les agents : `docs/retour-experience.md`.
