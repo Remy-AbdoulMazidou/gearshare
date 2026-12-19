@@ -16,7 +16,7 @@
 | `features/avis/` | Avis sur les prêts terminés : fiche, plan, prompts, review |
 | `features/demande-pret/` | Demande de prêt validée par le propriétaire : fiche, plan, prompts, review |
 | `features/tableau-de-bord/` | Tableau de bord du prêteur : fiche, plan, prompts, review |
-| `features/recherche/` | Recherche et filtres des objets : fiche, plan, prompts, `MESURES.md` |
+| `features/recherche/` | Recherche et filtres des objets : fiche, plan, prompts, `MESURES.md`, review |
 | `correctifs/` | Correctifs hors feature (suppression d'un objet réservé) |
 
 Les livrables de la séance 3 (PostgreSQL) sont dans `tp-db/` : `MESURES.md` et
