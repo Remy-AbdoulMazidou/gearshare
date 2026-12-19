@@ -105,3 +105,13 @@ alembic check a signalé une différence sur l'expression de l'index. Claude Cod
 ```text
 Étape 3 du plan, et seulement l'étape 3. Construis les conditions de filtre (texte, disponibilité, tarif maximum) à un seul endroit, et utilise-les à la fois pour la requête de la page et pour le COUNT(*), pour que le total ne puisse pas diverger de la liste. Le COUNT(*) ne porte ni tri, ni skip, ni limit, ni selectinload. Adapte les attentes des deux tests de tri existants à l'ordre décroissant, sans changer leur nom ni leur intention. Ajoute un test qui vérifie que le total reste correct quand skip dépasse le dernier résultat (AC-03.5). Écris d'abord les tests, vérifie qu'ils échouent, puis le code. Lance le lint et toute la suite, et montre-moi les sorties. Mets à jour journal.md avec une ligne « Vérifié » et prompts.md. Si tu fais des mutations, garde une copie du fichier avant, et vérifie avec git diff qu'il ne reste rien après. Commandes git en lecture seule seulement. Ne passe pas à l'étape 4.
 ```
+
+## Étape 4
+
+```text
+Reprise de la feature recherche, sur la branche feature/recherche. Lis AGENTS.md, docs/suivi/SUIVI.md, la fin de docs/suivi/journal.md, la fiche et le plan validés dans docs/features/recherche/. Les étapes 1 à 3 sont faites et commitées (7576f8c).
+
+Interdit : git push, git commit, git reset, git checkout, git stash, rm -rf, docker compose down. Les commandes git en lecture seule (status, diff, log) sont autorisées. Si une commande interdite te semble nécessaire, arrête-toi et demande-moi.
+
+Fais l'étape 4 du plan, et seulement l'étape 4. Écris d'abord les tests prévus, vérifie qu'ils échouent pour la bonne raison, puis le code. Les messages d'erreur sont en français. Le test existant test_lister_items_avec_parametres_invalides_renvoie_422 doit passer sans modification. Lance ensuite le lint, toute la suite et alembic check, et montre-moi les sorties. Si tu fais des mutations, garde une copie du fichier avant, puis vérifie avec git diff qu'il ne reste rien. Mets à jour journal.md avec une ligne « Vérifié » qui reprend les résultats réels, et prompts.md avec ce prompt. Ne passe pas à l'étape 5.
+```

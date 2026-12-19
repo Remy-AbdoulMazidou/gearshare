@@ -1,4 +1,10 @@
-from pydantic import BaseModel, ConfigDict, Field
+from decimal import Decimal, InvalidOperation
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+RECHERCHE_LONGUEUR_MIN = 3
+RECHERCHE_LONGUEUR_MAX = 100
+MESSAGE_TARIF_MAX = "Le tarif maximum doit être un nombre strictement positif."
 
 
 class OwnerRead(BaseModel):
@@ -41,3 +47,44 @@ class ItemRead(BaseModel):
 class ItemDetail(ItemRead):
     reputation_moyenne: float | None
     reputation_nombre: int
+
+
+class ItemsQuery(BaseModel):
+    """Paramètres de requête de GET /items. Les paramètres inconnus sont ignorés."""
+
+    skip: int = Field(default=0, ge=0)
+    limit: int = Field(default=20, ge=1, le=100)
+    q: str | None = None
+    disponible: bool | None = None
+    tarif_max: Decimal | None = None
+
+    @field_validator("q")
+    @classmethod
+    def valider_q(cls, valeur: str | None) -> str | None:
+        if valeur is None:
+            return None
+        valeur = valeur.strip()
+        if not valeur:
+            return None
+        if len(valeur) < RECHERCHE_LONGUEUR_MIN:
+            raise ValueError(
+                f"La recherche doit contenir au moins {RECHERCHE_LONGUEUR_MIN} caractères."
+            )
+        if len(valeur) > RECHERCHE_LONGUEUR_MAX:
+            raise ValueError(
+                f"La recherche doit contenir au plus {RECHERCHE_LONGUEUR_MAX} caractères."
+            )
+        return valeur
+
+    @field_validator("tarif_max", mode="before")
+    @classmethod
+    def valider_tarif_max(cls, valeur: object) -> Decimal | None:
+        if valeur is None:
+            return None
+        try:
+            tarif = Decimal(str(valeur))
+        except InvalidOperation:
+            raise ValueError(MESSAGE_TARIF_MAX) from None
+        if not tarif.is_finite() or tarif <= 0:
+            raise ValueError(MESSAGE_TARIF_MAX)
+        return tarif
