@@ -1,4 +1,4 @@
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_FLOOR, Decimal, InvalidOperation
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -10,6 +10,7 @@ MESSAGE_TARIF_MAX = "Le tarif maximum doit être un nombre strictement positif."
 MESSAGE_RECHERCHE_CARACTERE_NUL = "La recherche ne doit pas contenir de caractère nul."
 # Plus grand tarif que peut contenir la colonne tarif_jour, Numeric(8, 2).
 TARIF_JOUR_MAX = Decimal("999999.99")
+CENTIME = Decimal("0.01")
 
 
 class OwnerRead(BaseModel):
@@ -97,4 +98,7 @@ class ItemsQuery(BaseModel):
             raise ValueError(MESSAGE_TARIF_MAX)
         # Au-delà, tous les objets passent le filtre ; un très grand nombre ferait
         # en plus déborder le numeric de PostgreSQL.
-        return min(tarif, TARIF_JOUR_MAX)
+        tarif = min(tarif, TARIF_JOUR_MAX)
+        # tarif_jour est au centime près : arrondir au centime inférieur ne change
+        # aucun résultat, et évite qu'un nombre minuscule fasse déborder le numeric.
+        return tarif.quantize(CENTIME, rounding=ROUND_FLOOR)

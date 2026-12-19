@@ -14,7 +14,7 @@ Feature supplémentaire en cours : recherche et filtres des objets
 (`docs/features/recherche/`, branche `feature/recherche`). Fiche et plan (8 étapes) validés le
 2026-12-11. Implémentation terminée le 2026-12-19 (étapes 1 à 6, mesures de l'étape 7 par Rémy,
 contrôles de l'étape 8), avec deux correctifs (`skip` borné, virgule dans le tarif maximum), puis les correctifs de la
-revue le 2026-12-20. 253 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
+revue le 2026-12-20. 255 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
 faite par Rémy, conforme.
 
 ## Prochaine étape
@@ -120,6 +120,7 @@ savoir expliquer chaque choix des trois features.
 - 2026-12-20 : correctifs de la revue de la feature recherche. `q` contenant un caractère NUL :
   422 avec un message en français au lieu d'une 500. `tarif_max` ramené à `TARIF_JOUR_MAX`
   (999999.99, maximum de `Numeric(8, 2)`), `tarif_max=1e200000` donne 200 au lieu d'une 500.
+  Puis arrondi au centime inférieur, pour `tarif_max=1e-200000` (défaut trouvé par Rémy).
   Numéro de page du frontend limité aux chiffres ASCII (2_0, +2 et chiffres pleine chasse
   refusés). Plan complété (downgrade des extensions, `backend/alembic/env.py`).
 

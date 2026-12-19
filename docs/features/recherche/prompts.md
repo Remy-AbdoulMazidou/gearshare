@@ -189,3 +189,10 @@ Interdit : git push, git commit, git reset, git checkout, git stash, rm -rf, doc
 
 Lance le lint et toute la suite, montre-moi les sorties. Ajoute une entrée « Correctifs de revue » dans journal.md : défauts trouvés par le relecteur (Claude Code, conversation neuve), défaut 2 vérifié à moitié faux par Rémy avec l'aide de Claude (chat), défaut 3 refusé par Rémy faute de tests frontend dans le dépôt, la recette couvrant AC-03.4 et AC-03.6. Mets à jour prompts.md avec le prompt du relecteur et celui-ci.
 ```
+
+Défaut trouvé par moi à la relecture du correctif de revue, avec l'aide de Claude (chat).
+
+```text
+Défaut trouvé par Rémy à la relecture du correctif de revue, avec l'aide de Claude (chat) : tarif_max=1e-200000 donne encore une 500 (vérifié par curl), car un nombre minuscule fait déborder le numeric de PostgreSQL.
+Écris d'abord le test, vérifie qu'il échoue, puis corrige : dans le validateur de tarif_max, après le plafond TARIF_JOUR_MAX, arrondis au centime inférieur (quantize à 0.01, ROUND_FLOOR). C'est équivalent pour la comparaison, puisque tarif_jour est au centime près. Tests : tarif_max=1e-200000 donne 200 et une liste vide, tarif_max=4.999 inclut un objet à 4.99, et le test 4.995 existant passe toujours. Vérifie aussi par curl 1e-200000 et 0.001. Lint et suite complète. Ajoute une ligne à l'entrée « correctifs de revue » du journal, et le prompt dans prompts.md. Git en lecture seule.
+```

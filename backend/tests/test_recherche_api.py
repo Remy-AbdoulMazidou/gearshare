@@ -166,3 +166,27 @@ def test_recherche_tarif_maximum_demesure_ne_provoque_pas_de_500(
 
     assert response.status_code == 200
     assert [item["titre"] for item in response.json()] == ["Vélo de ville"]
+
+
+def test_recherche_tarif_maximum_minuscule_ne_provoque_pas_de_500(
+    db: Session, alice: User, raw_client: TestClient
+) -> None:
+    _ajouter(db, alice, "Vélo de ville")
+
+    response = raw_client.get("/items", params={"tarif_max": "1e-200000"})
+
+    assert response.status_code == 200
+    assert response.json() == []
+    assert response.headers["X-Total-Count"] == "0"
+
+
+def test_recherche_tarif_maximum_arrondi_au_centime_inferieur_garde_l_objet_au_centime(
+    db: Session, alice: User, raw_client: TestClient
+) -> None:
+    db.add(Item(owner_id=alice.id, titre="Vélo de ville", tarif_jour=Decimal("4.99")))
+    db.flush()
+
+    response = raw_client.get("/items", params={"tarif_max": "4.999"})
+
+    assert response.status_code == 200
+    assert [item["titre"] for item in response.json()] == ["Vélo de ville"]
