@@ -21,7 +21,13 @@ INDEX_EXCLUS_DE_LA_COMPARAISON = {"items_recherche_trgm_idx"}
 
 
 def include_object(object, name, type_, reflected, compare_to):
-    return not (type_ == "index" and name in INDEX_EXCLUS_DE_LA_COMPARAISON)
+    # Exclu seulement s'il existe des deux côtés (modèle et base) : un index
+    # manquant ou en trop reste signalé par autogenerate et alembic check.
+    return not (
+        type_ == "index"
+        and name in INDEX_EXCLUS_DE_LA_COMPARAISON
+        and compare_to is not None
+    )
 
 
 def run_migrations_offline() -> None:

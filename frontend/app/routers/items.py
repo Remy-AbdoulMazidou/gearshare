@@ -25,19 +25,30 @@ TAILLE_PAGE = 20
 # Même valeur que SKIP_MAX dans backend/app/schemas/item.py (OFFSET bigint de
 # PostgreSQL). Au-delà, l'API refuserait skip.
 SKIP_MAX = 2**63 - 1
+# int() refuse une chaîne de plus de 4 300 chiffres (ValueError, donc 500). Bien
+# en deçà, une page de 100 chiffres dépasse déjà SKIP_MAX de très loin.
+PAGE_CHIFFRES_MAX = 100
 MESSAGE_PAGE_INVALIDE = "Le numéro de page doit être un entier supérieur ou égal à 1."
+MESSAGE_PAGE_TROP_GRANDE = "Le numéro de page est trop grand."
 
 
-def _lire_page(page: str | None) -> int | None:
-    """Numéro de page demandé, 1 s'il est absent, None s'il est invalide."""
+def _lire_page(page: str | None) -> int:
+    """Numéro de page demandé, 1 s'il est absent.
+
+    Lève ValueError, avec le message à afficher, s'il est invalide.
+    """
     if page is None or page == "":
         return 1
     # Chiffres ASCII seulement : int() accepterait aussi 2_0, +2 ou des chiffres
     # pleine chasse.
     if not (page.isascii() and page.isdigit()):
-        return None
+        raise ValueError(MESSAGE_PAGE_INVALIDE)
+    if len(page) > PAGE_CHIFFRES_MAX:
+        raise ValueError(MESSAGE_PAGE_TROP_GRANDE)
     numero = int(page)
-    return numero if numero >= 1 else None
+    if numero < 1:
+        raise ValueError(MESSAGE_PAGE_INVALIDE)
+    return numero
 
 
 def _url_page(saisie: dict[str, Any], numero: int) -> str:
@@ -70,9 +81,10 @@ def list_items_page(
     }
     contexte: dict[str, Any] = {"saisie": saisie, "messages": [], "items": []}
 
-    numero = _lire_page(page)
-    if numero is None:
-        contexte["messages"] = [MESSAGE_PAGE_INVALIDE]
+    try:
+        numero = _lire_page(page)
+    except ValueError as exc:
+        contexte["messages"] = [str(exc)]
         return templates.TemplateResponse(
             request, "items/list.html", contexte, status_code=422
         )

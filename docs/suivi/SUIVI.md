@@ -14,12 +14,13 @@ Feature supplémentaire en cours : recherche et filtres des objets
 (`docs/features/recherche/`, branche `feature/recherche`). Fiche et plan (8 étapes) validés le
 2026-12-11. Implémentation terminée le 2026-12-19 (étapes 1 à 6, mesures de l'étape 7 par Rémy,
 contrôles de l'étape 8), avec deux correctifs (`skip` borné, virgule dans le tarif maximum), puis les correctifs de la
-revue le 2026-12-20. 255 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
+revue et de la revue Copilot le 2026-12-20. 255 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
 faite par Rémy, conforme.
 
 ## Prochaine étape
 
-Feature recherche : pull request et CI (revue faite, correctifs appliqués le 2026-12-20).
+Feature recherche : PR #11 ouverte, correctifs de la revue Copilot appliqués le 2026-12-20. À
+pousser, attendre la CI verte, puis fusionner.
 
 Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
 savoir expliquer chaque choix des trois features.
@@ -123,6 +124,10 @@ savoir expliquer chaque choix des trois features.
   Puis arrondi au centime inférieur, pour `tarif_max=1e-200000` (défaut trouvé par Rémy).
   Numéro de page du frontend limité aux chiffres ASCII (2_0, +2 et chiffres pleine chasse
   refusés). Plan complété (downgrade des extensions, `backend/alembic/env.py`).
+- 2026-12-20 : correctifs de la revue Copilot de la PR #11. `items_recherche_trgm_idx` n'est
+  plus exclu d'`alembic check` que s'il existe dans le modèle et dans la base : un index
+  manquant ou en trop est de nouveau signalé. Numéro de page du frontend limité à 100 chiffres
+  (« Le numéro de page est trop grand. », 422), `int()` refusant au-delà de 4 300 chiffres.
 
 ## Questions ouvertes
 

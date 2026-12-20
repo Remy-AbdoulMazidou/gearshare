@@ -196,3 +196,17 @@ Défaut trouvé par moi à la relecture du correctif de revue, avec l'aide de Cl
 Défaut trouvé par Rémy à la relecture du correctif de revue, avec l'aide de Claude (chat) : tarif_max=1e-200000 donne encore une 500 (vérifié par curl), car un nombre minuscule fait déborder le numeric de PostgreSQL.
 Écris d'abord le test, vérifie qu'il échoue, puis corrige : dans le validateur de tarif_max, après le plafond TARIF_JOUR_MAX, arrondis au centime inférieur (quantize à 0.01, ROUND_FLOOR). C'est équivalent pour la comparaison, puisque tarif_jour est au centime près. Tests : tarif_max=1e-200000 donne 200 et une liste vide, tarif_max=4.999 inclut un objet à 4.99, et le test 4.995 existant passe toujours. Vérifie aussi par curl 1e-200000 et 0.001. Lint et suite complète. Ajoute une ligne à l'entrée « correctifs de revue » du journal, et le prompt dans prompts.md. Git en lecture seule.
 ```
+
+## Correctifs de la revue Copilot
+
+Défauts trouvés par la revue Copilot de la PR #11 (niveau Lite), le second introduit par le correctif de revue sur le numéro de page.
+
+```text
+Correctifs de la revue Copilot de la PR #11 (branche feature/recherche). Lis AGENTS.md et la fin du journal pour le contexte.
+Interdit : git push, git commit, git reset, git checkout, git stash, rm -rf, docker compose down. Git en lecture seule autorisé.
+
+1. backend/alembic/env.py : include_object n'exclut items_recherche_trgm_idx que si l'index existe des deux côtés (compare_to n'est pas None). Un index manquant ou en trop doit de nouveau être détecté. Vérifie-le sur gearshare_mesure : supprime l'index, lance alembic check sur cette base (il doit signaler l'index manquant), recrée l'index avec le SQL exact de la migration 363a6499aed3, relance alembic check (aucune différence). Relance aussi alembic check sur gearshare.
+2. Frontend : une page de plusieurs milliers de chiffres donne une 500, car int() refuse au-delà de 4 300 chiffres. Ce défaut vient de notre correctif de revue (try/except retiré). Au-delà de 100 chiffres (constante nommée), affiche le message « Le numéro de page est trop grand. » en 422, sans appeler l'API. Vérifie par curl une page de 5 000 chiffres, une de 20 chiffres (toujours la page au-delà de la dernière) et page=2.
+
+Lint et suite complète. Entrée « Correctifs de la revue Copilot » dans journal.md : défauts trouvés par Copilot (niveau Lite), le second introduit par le correctif de revue, corrections décidées par moi. Ajoute une ligne au review.md, section 1, pour la revue Copilot. Mets à jour prompts.md.
+```

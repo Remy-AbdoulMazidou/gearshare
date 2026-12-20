@@ -26,6 +26,8 @@ Le relecteur n'a rien trouvé à redire sur les couches, la base et la sécurit�
 trois fichiers hors plan (`backend/alembic/env.py`, le correctif de `skip`, celui de la virgule),
 tous tracés dans le journal comme mes décisions.
 
+Revue Copilot de la PR #11 (niveau Lite) : 2 défauts, acceptés tous les deux. L'index exclu d'`alembic check` l'était même absent de la base, il ne l'est plus que s'il existe des deux côtés (vérifié en le supprimant sur `gearshare_mesure`). Une page de plusieurs milliers de chiffres donnait une 500, défaut introduit par le correctif du défaut 4 : au-delà de 100 chiffres, 422 avec « Le numéro de page est trop grand. ».
+
 ## 2. Ma revue étape par étape
 
 | Étape | Défaut | Correction |
