@@ -5,7 +5,7 @@
 {% block content %}
 <h1>{{ item.titre }}</h1>
 <p>{{ item.description or "Aucune description." }}</p>
-<p>Tarif : {{ item.tarif_jour }} € / jour</p>
+<p>Tarif : {{ "%.2f"|format(item.tarif_jour) }} € / jour</p>
 <p>Statut : {{ "Disponible" if item.disponible else "Indisponible" }}</p>
 {% if item.reputation_nombre == 0 %}
   <p>Réputation : Aucun avis</p>

@@ -815,3 +815,15 @@ Une entrée par session de travail, la plus récente en bas.
 - Trouvé par Claude Code (Opus 5.5) : le service migrate ne monte que backend/alembic, pas backend/app. alembic check lancé par ce service compare la base aux modèles figés dans l'image au moment du build (pas de table avis, pas d'index dans le modèle) et signale de fausses différences. Les vérifications ci-dessous passent donc par le service backend, qui monte le code actuel, avec DATABASE_URL dérivé de .env en ne changeant que le nom de la base.
 - Vérifié par Claude Code (Opus 5.5) sur gearshare_mesure : index supprimé (DROP INDEX), alembic check en échec avec add_index items_recherche_trgm_idx (code de sortie 255). Contre-épreuve avec l'ancien include_object, sur une copie restaurée ensuite (cmp) : « No new upgrade operations detected. », l'index manquant passait inaperçu. Index recréé avec le SQL exact de la migration 363a6499aed3, puis alembic check : « No new upgrade operations detected. » Même résultat sur gearshare.
 - Vérifié par Claude Code (Opus 5.5), par curl sur le frontend, sans redémarrer les conteneurs : avant le correctif, page de 5 000 chiffres 500. Après : 5 000 chiffres et 101 chiffres 422 avec « Le numéro de page est trop grand. » (avec q=velo, value="velo" conservé), et aucune requête GET /items dans les logs du backend ; 100 chiffres et 20 chiffres 200 (« 32 objets · page … sur 2 » et lien vers /items?page=1) ; page=2 200 (« 32 objets · page 2 sur 2 ») et une requête GET /items dans les logs ; page=0, page=abc et page=2_0 toujours 422 avec « Le numéro de page doit être un entier supérieur ou égal à 1. » Lint : « All checks passed! » Suite complète : 255 passed.
+
+## 2026-12-20 · Finitions avant le rendu
+
+- Fait par Rémy : PR #11 fusionnée après la revue Copilot. Lancement vérifié sur un clone neuf
+  (git clone, cp .env.example .env, docker compose up --build) : migrations appliquées, page
+  Objets affichée sur une base vide. Tour complet du site dans le navigateur avec deux comptes
+  (recherche, filtres, pagination, demande de prêt, chevauchement refusé, acceptation, refus,
+  clôture, avis, tableau de bord, droits).
+- Fait par Rémy : retour d'expérience et SUIVI mis à jour (PR #12), README réorganisé pour le
+  rendu (PR #13). Audit du dépôt avec l'aide de Claude (chat), puis ces finitions : tarifs
+  affichés avec deux décimales, liens de pagination sortis du style du menu, `.ruff_cache/`
+  ignoré, feature 01 signalée comme antérieure au flow de la séance 6 dans le README.

@@ -40,10 +40,10 @@ savoir expliquer chaque choix des features.
 
 ## Rendu final
 
-- [x] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée (avis, demande de prêt, tableau de bord)
+- [x] Au moins une fonctionnalité en plus, implémentée avec un agent et documentée (avis, demande de prêt, tableau de bord, recherche et filtres)
 - [x] Dossier `docs/` complet (fonctionnalités, traces, choix d'architecture)
 - [x] `docs/retour-experience.md` (difficultés, pistes d'amélioration)
-- [x] Lancement en une commande vérifié sur un clone propre (2026-12-03)
+- [x] Lancement en une commande vérifié sur un clone propre (2026-12-20)
 - [ ] Lien du dépôt envoyé à l'enseignant
 
 ## Décisions

@@ -40,7 +40,7 @@
         {% for item in items %}
           <tr>
             <td><a href="/items/{{ item.id }}">{{ item.titre }}</a></td>
-            <td>{{ item.tarif_jour }} €</td>
+            <td>{{ "%.2f"|format(item.tarif_jour) }} €</td>
             <td>{{ "Disponible" if item.disponible else "Indisponible" }}</td>
           </tr>
         {% endfor %}
@@ -55,10 +55,10 @@
   {% endif %}
 
   {% if url_precedente or url_suivante %}
-    <nav class="pagination">
+    <p class="pagination">
       {% if url_precedente %}<a href="{{ url_precedente }}">Page précédente</a>{% endif %}
       {% if url_suivante %}<a href="{{ url_suivante }}">Page suivante</a>{% endif %}
-    </nav>
+    </p>
   {% endif %}
 {% endif %}
 {% endblock %}
