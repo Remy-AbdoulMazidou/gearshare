@@ -5,25 +5,15 @@ Dernière mise à jour : 2026-12-20
 ## État du projet
 
 Projet terminé. Socle des séances 1 à 6 en place (API en couches, PostgreSQL et Alembic, JWT,
-frontend, Docker Compose, lint et CI). Quatre fonctionnalités ajoutées (pas de double réservation,
-avis, demande de prêt, tableau de bord) et un correctif (suppression d'un objet réservé), chacun
-par une branche et une pull request. 216 tests, couverture 98 %, lancement vérifié sur un clone
-propre, retour d'expérience écrit.
-
-Feature supplémentaire en cours : recherche et filtres des objets
-(`docs/features/recherche/`, branche `feature/recherche`). Fiche et plan (8 étapes) validés le
-2026-12-11. Implémentation terminée le 2026-12-19 (étapes 1 à 6, mesures de l'étape 7 par Rémy,
-contrôles de l'étape 8), avec deux correctifs (`skip` borné, virgule dans le tarif maximum), puis les correctifs de la
-revue et de la revue Copilot le 2026-12-20. 255 tests, couverture 98 %, lint propre, `alembic check` sans différence. Recette manuelle
-faite par Rémy, conforme.
+frontend, Docker Compose, lint et CI). Fonctionnalités ajoutées : pas de double réservation, avis,
+demande de prêt, tableau de bord, recherche et filtres, plus un correctif (suppression d'un objet
+réservé), chacun par une branche et une pull request. 255 tests, couverture 98 %, lint propre,
+lancement vérifié sur un clone propre le 2026-12-20, retour d'expérience écrit.
 
 ## Prochaine étape
 
-Feature recherche : PR #11 ouverte, correctifs de la revue Copilot appliqués le 2026-12-20. À
-pousser, attendre la CI verte, puis fusionner.
-
 Envoyer le lien du dépôt à l'enseignant quand la date de rendu est connue. Préparer l'oral :
-savoir expliquer chaque choix des trois features.
+savoir expliquer chaque choix des features.
 
 ## Avancement des séances
 

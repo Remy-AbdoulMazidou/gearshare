@@ -7,8 +7,8 @@ features.
 ## Mon organisation
 
 - **Agents de code** : Claude Code aux séances 1 et 2, puis GitHub Copilot à partir de la séance 3
-  et pour les trois features (mode Agent pour coder, mode Plan pour le planificateur et le
-  relecteur).
+  et pour les features 01 à 03 (mode Agent pour coder, mode Plan pour le planificateur et le
+  relecteur). Claude Code pour la feature 04, recherche et filtres (section dédiée plus bas).
 - **Second LLM** : Claude (chat), pour préparer les prompts, m'aider à relire les diffs et mettre
   en forme certains documents. C'est lui qui a repéré une partie des défauts cités plus bas. Je
   lançais les commandes, je vérifiais chaque point et je décidais.
@@ -133,6 +133,27 @@ les mutations me l'ont appris.
 - **Les outils** : ma version de VS Code n'affiche pas les agents personnalisés, je les ai utilisés
   en mode Plan avec leur fichier comme consignes. Le quota de revue de Copilot m'a fait passer en
   niveau Lite.
+
+## Feature 04 avec Claude Code
+
+J'ai fait la recherche et les filtres avec Claude Code, avec le même flow : fiche, plan, une étape
+à la fois, relecteur en conversation neuve, PR avec revue Copilot.
+
+- **Différence avec Copilot** : Claude Code pose ses questions de cadrage par séries avant
+  d'écrire, et il s'arrête bien aux points d'arrêt du plan. Il a aussi signalé ses propres écarts,
+  comme une commande git lancée alors que je l'avais interdite.
+- **Où il s'est trompé** : à l'étape 1, Alembic voyait une fausse différence sur l'index
+  d'expression, et son essai d'alignement n'a rien donné. J'ai choisi d'exclure cet index de la
+  comparaison, mais trop largement : un index supprimé n'était plus détecté. C'est la revue
+  Copilot qui l'a vu.
+- **Un correctif qui crée un défaut** : pour refuser `page=2_0`, le relecteur a proposé de
+  remplacer un `try/except` par `isdigit()`, et je l'ai fait appliquer. Une page de plusieurs
+  milliers de chiffres donnait alors une 500. Repéré aussi par la revue Copilot.
+- **Les entrées extrêmes** : cinq 500 corrigées en tout (`skip` énorme, caractère nul, tarif
+  géant, tarif minuscule, page trop longue). Aucune n'était dans les critères de la fiche. Pour une
+  route publique, il faut prévoir les entrées absurdes dès la fiche.
+- **Les mesures** : je les ai lancées moi-même. Le terme fréquent ne gagne rien avec l'index, ce
+  que je n'aurais pas su expliquer sans lire les plans (`docs/features/recherche/MESURES.md`).
 
 ## Pistes d'amélioration
 
