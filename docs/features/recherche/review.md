@@ -47,6 +47,6 @@ Revue Copilot de la PR #11 (niveau Lite) : 2 défauts, acceptés tous les deux. 
 - 255 tests, lint propre, `alembic check` sans différence, recette manuelle conforme.
 - Métrique technique vérifiée : environ 2 400 fois plus rapide sur la page et 2 900 fois sur le
   total pour un terme rare. Pas de gain pour un terme fréquent, comme prévu.
-- Quatre 500 corrigées en tout (`skip` énorme, caractère NUL, tarif géant, tarif minuscule),
-  dont deux existaient avant la feature. Aucune n'était couverte par un critère de la fiche :
+- Cinq 500 corrigées en tout (`skip` énorme, caractère NUL, tarif géant, tarif minuscule, page
+  trop longue), dont deux existaient avant la feature et une venait d'un de mes correctifs. Aucune n'était couverte par un critère de la fiche :
   les cas limites d'une entrée publique méritaient une ligne dans la fiche dès le départ.
