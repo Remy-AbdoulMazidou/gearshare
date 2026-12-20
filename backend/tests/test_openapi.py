@@ -63,3 +63,14 @@ def test_openapi_documente_les_erreurs(method, path, error_codes):
         response = documented_responses[str(error_code)]
         schema = response["content"]["application/json"]["schema"]
         assert schema["$ref"] == "#/components/schemas/ErreurRead"
+
+
+def test_openapi_documente_l_en_tete_x_total_count():
+    client = TestClient(app)
+
+    openapi = client.get("/openapi.json").json()
+    reponse_200 = openapi["paths"]["/items"]["get"]["responses"]["200"]
+
+    en_tete = reponse_200["headers"]["X-Total-Count"]
+    assert en_tete["schema"]["type"] == "integer"
+    assert en_tete["description"]

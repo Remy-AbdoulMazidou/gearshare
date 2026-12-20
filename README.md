@@ -70,6 +70,7 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 | `frontend/` | Application FastAPI qui sert les pages HTML (Jinja2) et appelle l'API |
 | `docker-compose.yml` | Services `db`, `migrate` (migrations Alembic), `backend` et `frontend`. PostgreSQL 16 (`postgres:16`), la version utilisée dans les TP et les cours du module |
 | `db/init/` | Création de la base de test `gearshare_test` au premier démarrage |
+| `db/mesure/` | Feature recherche : remplissage de la base de mesure `gearshare_mesure` (200 000 objets) et requêtes du protocole de mesure |
 | `tp-db/` | TP séance 3 : PostgreSQL, schéma, données, requêtes |
 | `docs/` | Livrables des TP, fonctionnalités ajoutées, suivi du projet (index dans `docs/README.md`) |
 | `AGENTS.md` | Instructions projet communes à tous les agents (`CLAUDE.md` pointe vers lui) |
@@ -93,8 +94,9 @@ Les scripts de `tp-db/sql/init/` créent le schéma et le jeu de données au pre
 | 02 · Demande de prêt validée par le propriétaire | Fait (PR #5) | Demande en attente, acceptation, refus, retrait, visibilité selon les droits, 7 mutations, recette navigateur, `docs/features/demande-pret/` (fiche, plan, prompts, review) |
 | 03 · Tableau de bord du prêteur | Fait (PR #6) | Statistiques par objet et total en une requête d'agrégation, état vide, page et lien de navigation, 4 mutations, recette navigateur, `docs/features/tableau-de-bord/` (fiche, plan, prompts, review) |
 | Correctif · Suppression d'un objet réservé | Fait (PR #8) | 409 au lieu d'effacer en cascade les réservations et les avis, clé étrangère en `RESTRICT`, `docs/correctifs/suppression-objet.md` |
+| 04 · Recherche et filtres des objets | Fait (PR #11) | Recherche sans accents ni casse avec un index trigramme, filtres disponibilité et tarif maximum, total dans `X-Total-Count`, pagination dans le frontend, base de mesure `db/mesure/`, `docs/features/recherche/` (fiche, plan, prompts, `MESURES.md`, review) |
 
-État final : 216 tests, couverture 98 %, lint propre, lancement vérifié sur un clone propre.
+État final : 255 tests, couverture 98 %, lint propre, lancement vérifié sur un clone propre.
 Bilan sur le travail avec les agents : `docs/retour-experience.md`.
 
 Le détail de l'avancement et des décisions est dans `docs/suivi/SUIVI.md`, et l'historique des

@@ -3,26 +3,62 @@
 {% block title %}Objets — GearShare{% endblock %}
 
 {% block content %}
-<h1>Objets disponibles</h1>
+<h1>Objets</h1>
 
 <p><a href="/items/new">Proposer un objet</a></p>
 
-{% if items %}
-  <table>
-    <thead>
-      <tr><th>Objet</th><th>Tarif / jour</th><th>Statut</th></tr>
-    </thead>
-    <tbody>
-      {% for item in items %}
-        <tr>
-          <td><a href="/items/{{ item.id }}">{{ item.titre }}</a></td>
-          <td>{{ item.tarif_jour }} €</td>
-          <td>{{ "Disponible" if item.disponible else "Indisponible" }}</td>
-        </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-{% else %}
-  <p>Aucun objet pour le moment.</p>
+<form method="get" action="/items">
+  <label for="q">Rechercher</label>
+  <input type="search" id="q" name="q" value="{{ saisie.q }}">
+
+  <label>
+    <input type="checkbox" name="disponible" value="true"{% if saisie.disponible %} checked{% endif %}>
+    Disponibles seulement
+  </label>
+
+  <label for="tarif_max">Tarif maximum par jour (€)</label>
+  <input type="text" id="tarif_max" name="tarif_max" value="{{ saisie.tarif_max }}" inputmode="decimal">
+
+  <button type="submit">Rechercher</button>
+</form>
+
+{% if messages %}
+  <div class="alerte alerte-erreur">
+    {% for message in messages %}
+      <p>{{ message }}</p>
+    {% endfor %}
+  </div>
+{% elif total is defined %}
+  <p>{{ total }} objet{{ "s" if total > 1 }} · page {{ page }} sur {{ nombre_pages }}</p>
+
+  {% if items %}
+    <table>
+      <thead>
+        <tr><th>Objet</th><th>Tarif / jour</th><th>Statut</th></tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+          <tr>
+            <td><a href="/items/{{ item.id }}">{{ item.titre }}</a></td>
+            <td>{{ item.tarif_jour }} €</td>
+            <td>{{ "Disponible" if item.disponible else "Indisponible" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% elif total == 0 %}
+    <p>{{ "Aucun objet ne correspond à la recherche." if critere_saisi else "Aucun objet pour le moment." }}</p>
+  {% endif %}
+
+  {% if url_premiere %}
+    <p><a href="{{ url_premiere }}">Revenir à la première page</a></p>
+  {% endif %}
+
+  {% if url_precedente or url_suivante %}
+    <nav class="pagination">
+      {% if url_precedente %}<a href="{{ url_precedente }}">Page précédente</a>{% endif %}
+      {% if url_suivante %}<a href="{{ url_suivante }}">Page suivante</a>{% endif %}
+    </nav>
+  {% endif %}
 {% endif %}
 {% endblock %}

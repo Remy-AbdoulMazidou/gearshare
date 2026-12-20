@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 
 from app.core.exceptions import AccesRefuse, ConflitMetier, RessourceIntrouvable
@@ -6,6 +7,12 @@ from app.models.user import User
 from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 from app.schemas.item import ItemCreate, ItemDetail, ItemRead, ItemUpdate
+
+
+@dataclass(frozen=True)
+class PageItems:
+    items: list[Item]
+    total: int
 
 
 class ItemService:
@@ -24,9 +31,12 @@ class ItemService:
         limit: int = 20,
         q: str | None = None,
         disponible: bool | None = None,
-    ) -> list[Item]:
-        return self.repository.list(
-            skip=skip, limit=limit, q=q, disponible=disponible
+        tarif_max: Decimal | None = None,
+    ) -> PageItems:
+        filtres = {"q": q, "disponible": disponible, "tarif_max": tarif_max}
+        return PageItems(
+            items=self.repository.list(skip=skip, limit=limit, **filtres),
+            total=self.repository.count(**filtres),
         )
 
     def get(self, item_id: int) -> Item:

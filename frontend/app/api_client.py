@@ -33,9 +33,10 @@ class ApiClient:
     def __init__(self, base_url: str, timeout: float = 10) -> None:
         self._http = httpx.Client(base_url=base_url, timeout=timeout)
 
-    def _send(
+    def _request(
         self, method: str, url: str, *, token: str | None = None, **kwargs: Any
-    ) -> Any:
+    ) -> httpx.Response:
+        """Envoie la requête et renvoie la réponse, ou lève ApiError."""
         headers = {"Authorization": f"Bearer {token}"} if token else {}
         try:
             response = self._http.request(method, url, headers=headers, **kwargs)
@@ -47,10 +48,34 @@ class ApiClient:
             except ValueError:
                 detail = response.text
             raise ApiError(response.status_code, detail)
+        return response
+
+    def _send(
+        self, method: str, url: str, *, token: str | None = None, **kwargs: Any
+    ) -> Any:
+        response = self._request(method, url, token=token, **kwargs)
         return response.json() if response.content else None
 
-    def list_items(self, limit: int = 20) -> list[dict[str, Any]]:
-        return self._send("GET", "/items", params={"limit": limit})
+    def list_items(
+        self,
+        *,
+        q: str = "",
+        disponible: bool = False,
+        tarif_max: str = "",
+        skip: int = 0,
+        limit: int = 20,
+    ) -> tuple[list[dict[str, Any]], int]:
+        """Renvoie les objets de la page et le total lu dans X-Total-Count."""
+        params: dict[str, Any] = {"skip": skip, "limit": limit}
+        if q:
+            params["q"] = q
+        if disponible:
+            # Case décochée : rien n'est envoyé, surtout pas disponible=false.
+            params["disponible"] = "true"
+        if tarif_max:
+            params["tarif_max"] = tarif_max
+        response = self._request("GET", "/items", params=params)
+        return response.json(), int(response.headers["X-Total-Count"])
 
     def get_item(self, item_id: int) -> dict[str, Any]:
         return self._send("GET", f"/items/{item_id}")

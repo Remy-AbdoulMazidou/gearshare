@@ -280,6 +280,21 @@ def test_lister_items_avec_parametres_invalides_renvoie_422(
     assert response.json()["detail"][0]["loc"][-1] == champ_en_erreur
 
 
+def test_lister_items_avec_skip_au_dela_de_la_limite_postgresql_renvoie_422(
+    client: TestClient,
+) -> None:
+    # OFFSET est un bigint dans PostgreSQL : au-delà de 2**63 - 1, la base
+    # refusait la requête et l'API répondait 500.
+    au_dela = client.get("/items", params={"skip": 2**63})
+    a_la_limite = client.get("/items", params={"skip": 2**63 - 1})
+
+    assert au_dela.status_code == 422
+    assert au_dela.json()["detail"][0]["loc"][-1] == "skip"
+    assert a_la_limite.status_code == 200
+    assert a_la_limite.json() == []
+    assert a_la_limite.headers["X-Total-Count"] == "0"
+
+
 def test_lire_item_avec_id_nul_renvoie_422(client: TestClient) -> None:
     response = client.get("/items/0")
 
@@ -381,7 +396,8 @@ def test_lister_avec_skip_et_limit_renvoie_la_bonne_tranche(
 
     response = client.get("/items", params={"skip": 40, "limit": 20})
 
-    assert [item["id"] for item in response.json()] == list(range(41, 51))
+    # Plus récents d'abord : la troisième tranche contient les 10 plus anciens.
+    assert [item["id"] for item in response.json()] == list(range(10, 0, -1))
 
 
 def test_lister_sans_limit_renvoie_20_items_au_plus(
@@ -392,7 +408,8 @@ def test_lister_sans_limit_renvoie_20_items_au_plus(
 
     response = client.get("/items")
 
-    assert [item["id"] for item in response.json()] == list(range(1, 21))
+    # Plus récents d'abord : les 20 derniers ajoutés, du 30 au 11.
+    assert [item["id"] for item in response.json()] == list(range(30, 10, -1))
 
 
 def _ajouter_avis_termine(

@@ -22,6 +22,23 @@ def engine() -> Iterator[Engine]:
     engine = create_engine(settings.test_database_url)
     with engine.begin() as connection:
         connection.execute(text("CREATE EXTENSION IF NOT EXISTS btree_gist"))
+        # Même SQL que la migration 363a6499aed3. L'index de recherche est
+        # déclaré dans le modèle Item : create_all le crée après la fonction.
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS unaccent"))
+        connection.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
+        connection.execute(text(
+            """
+            CREATE OR REPLACE FUNCTION gearshare_normaliser(texte text)
+            RETURNS text
+            LANGUAGE sql
+            IMMUTABLE
+            PARALLEL SAFE
+            STRICT
+            AS $$
+                SELECT lower(public.unaccent('public.unaccent'::regdictionary, texte))
+            $$
+            """
+        ))
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     yield engine

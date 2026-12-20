@@ -6,7 +6,7 @@ from app.api.deps import CurrentUser, DbSession
 from app.repositories.avis import AvisRepository
 from app.repositories.item import ItemRepository
 from app.schemas.error import ERREUR_401, ERREUR_403, ERREUR_404, ERREUR_409
-from app.schemas.item import ItemCreate, ItemDetail, ItemRead, ItemUpdate
+from app.schemas.item import ItemCreate, ItemDetail, ItemRead, ItemsQuery, ItemUpdate
 from app.services.item import ItemService
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -19,17 +19,34 @@ def get_item_service(db: DbSession) -> ItemService:
 ItemServiceDependency = Annotated[ItemService, Depends(get_item_service)]
 
 
-@router.get("", response_model=list[ItemRead])
+EN_TETE_TOTAL = "X-Total-Count"
+
+
+@router.get(
+    "",
+    response_model=list[ItemRead],
+    responses={
+        200: {
+            "headers": {
+                EN_TETE_TOTAL: {
+                    "description": (
+                        "Nombre total d'objets correspondant aux critères, "
+                        "indépendamment de skip et limit."
+                    ),
+                    "schema": {"type": "integer"},
+                }
+            }
+        }
+    },
+)
 def list_items(
     service: ItemServiceDependency,
-    skip: int = Query(default=0, ge=0),
-    limit: int = Query(default=20, ge=1, le=100),
-    q: str | None = None,
-    disponible: bool | None = None,
+    response: Response,
+    params: Annotated[ItemsQuery, Query()],
 ):
-    return service.list(
-        skip=skip, limit=limit, q=q, disponible=disponible
-    )
+    page = service.list(**params.model_dump())
+    response.headers[EN_TETE_TOTAL] = str(page.total)
+    return page.items
 
 
 @router.post(
