@@ -52,7 +52,7 @@ demande de prêt, sans ces consignes, il avait oublié deux cas de test.
 
 ### Dans les plans
 
-C'est là que l'agent s'est le plus trompé. Sur les trois features, chaque plan avait des trous :
+C'est là que l'agent s'est le plus trompé. Sur les trois features faites avec Copilot, chaque plan avait des trous :
 
 - Des fichiers oubliés dans une étape : `tests/test_avis.py`, `conftest.py`,
   `schemas/reservation.py`, `api/deps.py`. Comme je dis à l'agent de ne toucher qu'aux fichiers
@@ -149,6 +149,9 @@ J'ai fait la recherche et les filtres avec Claude Code, avec le même flow : fic
 - **Un correctif qui crée un défaut** : pour refuser `page=2_0`, le relecteur a proposé de
   remplacer un `try/except` par `isdigit()`, et je l'ai fait appliquer. Une page de plusieurs
   milliers de chiffres donnait alors une 500. Repéré aussi par la revue Copilot.
+- **Le relecteur** : cette fois, il a trouvé de vrais défauts (caractère nul, tarif géant,
+  `page=2_0`), alors qu'il n'avait fait que des remarques de périmètre sur les features
+  précédentes.
 - **Les entrées extrêmes** : cinq 500 corrigées en tout (`skip` énorme, caractère nul, tarif
   géant, tarif minuscule, page trop longue). Aucune n'était dans les critères de la fiche. Pour une
   route publique, il faut prévoir les entrées absurdes dès la fiche.

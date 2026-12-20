@@ -64,7 +64,7 @@ donnés à l'agent et la revue.
 
 | Fonctionnalité | État | Contenu |
 |---|---|---|
-| 01 · Pas de double réservation | Fait | Vérification dans le service et contrainte `EXCLUDE` en migration Alembic, course testée entre deux sessions `psql`, `docs/features/01-pas-de-double-reservation/` |
+| 01 · Pas de double réservation | Fait (avant la séance 6, sans fiche ni plan) | Vérification dans le service et contrainte `EXCLUDE` en migration Alembic, course testée entre deux sessions `psql`, `docs/features/01-pas-de-double-reservation/` |
 | Avis sur les prêts terminés | Fait (séance 6, PR #4) | Clôture d'un prêt, avis de l'emprunteur, réputation du prêteur, `docs/features/avis/` |
 | 02 · Demande de prêt validée par le propriétaire | Fait (PR #5) | Demande en attente, acceptation, refus, retrait, visibilité selon les droits, 7 mutations, `docs/features/demande-pret/` |
 | 03 · Tableau de bord du prêteur | Fait (PR #6) | Statistiques par objet et total en une requête d'agrégation, 4 mutations, `docs/features/tableau-de-bord/` |
